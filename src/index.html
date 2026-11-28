@@ -1,0 +1,4009 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>跨平台智慧倒數計時器 | ChronoGlow</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    /* =====================================================================
+       6 款半透明毛玻璃 + 呼吸光主題系統 (Theme Engine)
+       ===================================================================== */
+    :root, [data-theme="cyber"] {
+      --bg-page: #020617;
+      --glass-bg: rgba(17, 24, 39, 0.68);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --glow-a: 6, 182, 212;
+      --glow-b: 59, 130, 246;
+      --accent-stroke: #22d3ee;
+      --accent-grad-from: #06b6d4;
+      --accent-grad-to: #2563eb;
+      --orb-1: rgba(6, 182, 212, 0.22);
+      --orb-2: rgba(59, 130, 246, 0.20);
+      --orb-3: rgba(99, 102, 241, 0.16);
+    }
+
+    [data-theme="aurora"] {
+      --bg-page: #0e061e;
+      --glass-bg: rgba(29, 14, 54, 0.65);
+      --glass-border: rgba(216, 180, 254, 0.18);
+      --glow-a: 168, 85, 247;
+      --glow-b: 236, 72, 153;
+      --accent-stroke: #c084fc;
+      --accent-grad-from: #a855f7;
+      --accent-grad-to: #ec4899;
+      --orb-1: rgba(168, 85, 247, 0.26);
+      --orb-2: rgba(236, 72, 153, 0.22);
+      --orb-3: rgba(99, 102, 241, 0.20);
+    }
+
+    [data-theme="forest"] {
+      --bg-page: #03140e;
+      --glass-bg: rgba(8, 36, 28, 0.68);
+      --glass-border: rgba(110, 231, 183, 0.16);
+      --glow-a: 16, 185, 129;
+      --glow-b: 20, 184, 166;
+      --accent-stroke: #34d399;
+      --accent-grad-from: #10b981;
+      --accent-grad-to: #0d9488;
+      --orb-1: rgba(16, 185, 129, 0.24);
+      --orb-2: rgba(20, 184, 166, 0.20);
+      --orb-3: rgba(52, 211, 153, 0.14);
+    }
+
+    [data-theme="sunset"] {
+      --bg-page: #180a05;
+      --glass-bg: rgba(42, 20, 12, 0.68);
+      --glass-border: rgba(253, 186, 116, 0.18);
+      --glow-a: 245, 158, 11;
+      --glow-b: 249, 115, 22;
+      --accent-stroke: #fbbf24;
+      --accent-grad-from: #f59e0b;
+      --accent-grad-to: #ea580c;
+      --orb-1: rgba(245, 158, 11, 0.25);
+      --orb-2: rgba(249, 115, 22, 0.22);
+      --orb-3: rgba(244, 63, 94, 0.16);
+    }
+
+    [data-theme="ocean"] {
+      --bg-page: #030b1c;
+      --glass-bg: rgba(12, 28, 58, 0.68);
+      --glass-border: rgba(125, 211, 252, 0.16);
+      --glow-a: 56, 189, 248;
+      --glow-b: 99, 102, 241;
+      --accent-stroke: #38bdf8;
+      --accent-grad-from: #0284c7;
+      --accent-grad-to: #4f46e5;
+      --orb-1: rgba(56, 189, 248, 0.24);
+      --orb-2: rgba(99, 102, 241, 0.22);
+      --orb-3: rgba(14, 165, 233, 0.18);
+    }
+
+    [data-theme="frost"] {
+      --bg-page: #eaf2fb;
+      --glass-bg: rgba(255, 255, 255, 0.76);
+      --glass-border: rgba(148, 163, 184, 0.35);
+      --glow-a: 14, 165, 233;
+      --glow-b: 59, 130, 246;
+      --accent-stroke: #0284c7;
+      --accent-grad-from: #0284c7;
+      --accent-grad-to: #2563eb;
+      --orb-1: rgba(56, 189, 248, 0.28);
+      --orb-2: rgba(129, 140, 248, 0.24);
+      --orb-3: rgba(45, 212, 191, 0.20);
+    }
+
+    body {
+      background-color: var(--bg-page);
+      transition: background-color 0.5s ease, color 0.3s ease;
+    }
+
+    /* 淺色磨砂主題 (Frost) 高對比覆蓋 */
+    [data-theme="frost"] body { color: #0f172a; }
+    [data-theme="frost"] .text-white,
+    [data-theme="frost"] .text-slate-100,
+    [data-theme="frost"] .text-slate-200 { color: #0f172a !important; }
+    [data-theme="frost"] .text-slate-300 { color: #334155 !important; }
+    [data-theme="frost"] .text-slate-400 { color: #475569 !important; }
+    [data-theme="frost"] .text-slate-500 { color: #64748b !important; }
+    [data-theme="frost"] .bg-slate-900,
+    [data-theme="frost"] .bg-slate-900\/90,
+    [data-theme="frost"] .bg-slate-900\/80,
+    [data-theme="frost"] .bg-slate-900\/70,
+    [data-theme="frost"] .bg-slate-900\/60,
+    [data-theme="frost"] .bg-slate-950,
+    [data-theme="frost"] .bg-slate-950\/90,
+    [data-theme="frost"] .bg-slate-950\/70,
+    [data-theme="frost"] .bg-slate-950\/50 {
+      background-color: rgba(255, 255, 255, 0.85) !important;
+    }
+    [data-theme="frost"] .bg-slate-800 { background-color: rgba(226, 232, 240, 0.85) !important; }
+    [data-theme="frost"] .border-slate-800,
+    [data-theme="frost"] .border-slate-800\/80,
+    [data-theme="frost"] .border-slate-700,
+    [data-theme="frost"] .border-slate-700\/80 {
+      border-color: rgba(148, 163, 184, 0.4) !important;
+    }
+    [data-theme="frost"] #startPauseBtn { color: #ffffff !important; }
+    [data-theme="frost"] #startPauseBtn span,
+    [data-theme="frost"] #startPauseBtn svg { color: #ffffff !important; }
+    [data-theme="frost"] #timerDisplay { text-shadow: none; filter: none; }
+    [data-theme="frost"] .stroke-slate-800\/80 { stroke: rgba(148, 163, 184, 0.35); }
+    [data-theme="frost"] .bg-cyan-950\/80,
+    [data-theme="frost"] .bg-cyan-950\/90 { background-color: rgba(14, 165, 233, 0.14) !important; border-color: rgba(14, 165, 233, 0.35) !important; }
+    [data-theme="frost"] .text-cyan-300,
+    [data-theme="frost"] .text-cyan-400 { color: #0284c7 !important; }
+
+    /* 動態主題呼吸燈 */
+    @keyframes breathe-normal {
+      0%, 100% {
+        box-shadow: 0 0 25px -5px rgba(var(--glow-a), 0.32), inset 0 0 15px -2px rgba(var(--glow-a), 0.22);
+        border-color: rgba(var(--glow-a), 0.45);
+      }
+      50% {
+        box-shadow: 0 0 52px 9px rgba(var(--glow-b), 0.56), inset 0 0 25px 2px rgba(var(--glow-b), 0.35);
+        border-color: rgba(var(--glow-b), 0.78);
+      }
+    }
+
+    @keyframes breathe-milestone {
+      0%, 100% {
+        box-shadow: 0 0 30px -2px rgba(245, 158, 11, 0.45), inset 0 0 18px 0px rgba(245, 158, 11, 0.25);
+        border-color: rgba(245, 158, 11, 0.5);
+      }
+      50% {
+        box-shadow: 0 0 65px 12px rgba(234, 179, 8, 0.75), inset 0 0 35px 5px rgba(234, 179, 8, 0.45);
+        border-color: rgba(234, 179, 8, 0.9);
+      }
+    }
+
+    @keyframes breathe-sprint {
+      0%, 100% {
+        box-shadow: 0 0 35px 2px rgba(244, 63, 94, 0.6), inset 0 0 20px 2px rgba(244, 63, 94, 0.35);
+        border-color: rgba(244, 63, 94, 0.7);
+        transform: scale(1);
+      }
+      50% {
+        box-shadow: 0 0 75px 16px rgba(244, 63, 94, 0.9), inset 0 0 40px 6px rgba(244, 63, 94, 0.6);
+        border-color: rgba(244, 63, 94, 1);
+        transform: scale(1.015);
+      }
+    }
+
+    @keyframes breathe-overtime {
+      0%, 100% {
+        box-shadow: 0 0 40px 4px rgba(239, 68, 68, 0.5), inset 0 0 25px 4px rgba(239, 68, 68, 0.3);
+        border-color: rgba(239, 68, 68, 0.6);
+      }
+      50% {
+        box-shadow: 0 0 85px 20px rgba(220, 38, 38, 0.85), inset 0 0 45px 8px rgba(220, 38, 38, 0.55);
+        border-color: rgba(220, 38, 38, 1);
+      }
+    }
+
+    @keyframes breathe-finished {
+      0%, 100% {
+        box-shadow: 0 0 30px -2px rgba(16, 185, 129, 0.35), inset 0 0 15px -1px rgba(16, 185, 129, 0.2);
+        border-color: rgba(16, 185, 129, 0.5);
+      }
+      50% {
+        box-shadow: 0 0 55px 8px rgba(16, 185, 129, 0.6), inset 0 0 25px 3px rgba(16, 185, 129, 0.4);
+        border-color: rgba(16, 185, 129, 0.8);
+      }
+    }
+
+    @keyframes ripple-pulse {
+      0% { opacity: 0.9; transform: scale(0.95); }
+      100% { opacity: 0; transform: scale(1.35); }
+    }
+
+    .glow-normal { animation: breathe-normal calc(4s / var(--breath-speed, 1)) cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+    .glow-milestone { animation: breathe-milestone calc(2.0s / var(--breath-speed, 1)) ease-in-out infinite; }
+    .glow-sprint { animation: breathe-sprint calc(0.95s / var(--breath-speed, 1)) ease-in-out infinite; }
+    .glow-overtime { animation: breathe-overtime calc(2.4s / var(--breath-speed, 1)) ease-in-out infinite; }
+    .glow-finished { animation: breathe-finished calc(5.5s / var(--breath-speed, 1)) ease-in-out infinite; }
+
+    .breath-off .glow-normal,
+    .breath-off .glow-milestone,
+    .breath-off .glow-sprint,
+    .breath-off .glow-overtime,
+    .breath-off .glow-finished {
+      animation: none !important;
+    }
+
+    .ripple-active::after {
+      content: '';
+      position: absolute;
+      inset: -12px;
+      border-radius: 9999px;
+      border: 3px solid rgba(255, 255, 255, 0.85);
+      animation: ripple-pulse 0.6s ease-out forwards;
+      pointer-events: none;
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      transition: background-color 0.4s ease, border-color 0.4s ease;
+    }
+
+    .theme-btn-primary {
+      background-image: linear-gradient(to right, var(--accent-grad-from), var(--accent-grad-to));
+    }
+
+    .input-error {
+      border-color: rgb(244, 63, 94) !important;
+      box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.25);
+    }
+  </style>
+</head>
+<body class="text-slate-100 min-h-screen font-sans selection:bg-cyan-500 selection:text-white antialiased overflow-x-hidden">
+
+  <!-- 背景動態光斑 -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+    <div id="ambientGlow1" style="background: var(--orb-1);" class="absolute -top-40 -left-40 w-96 h-96 rounded-full blur-[120px] transition-all duration-1000"></div>
+    <div id="ambientGlow2" style="background: var(--orb-2);" class="absolute top-1/2 -right-40 w-96 h-96 rounded-full blur-[130px] transition-all duration-1000"></div>
+    <div id="ambientGlow3" style="background: var(--orb-3);" class="absolute -bottom-40 left-1/3 w-96 h-96 rounded-full blur-[120px] transition-all duration-1000"></div>
+  </div>
+
+  <!-- 浮動提示 Toast -->
+  <div id="toastNotification" class="fixed top-5 right-5 z-[70] transform translate-y-[-140%] opacity-0 transition-all duration-500 max-w-sm w-[calc(100vw-2.5rem)] pointer-events-none">
+    <div class="glass-card rounded-2xl p-4 shadow-2xl border border-emerald-500/40 flex items-start gap-3 pointer-events-auto">
+      <div id="toastIconBox" class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+        </svg>
+      </div>
+      <div class="flex-1 min-w-0">
+        <div id="toastTitle" class="text-xs font-bold text-white">提示</div>
+        <div id="toastMessage" class="text-xs text-slate-300 mt-0.5 break-words">操作完成</div>
+      </div>
+      <button onclick="dismissToast()" class="text-slate-500 hover:text-slate-300 p-1">✕</button>
+    </div>
+  </div>
+
+  <div class="relative z-10 max-w-5xl mx-auto px-4 py-5 md:py-7 flex flex-col min-h-screen">
+    
+    <!-- 頂部列：標題、防切邊預設選單、高辨識螢幕常亮開關 -->
+    <header class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-800">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+          <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg md:text-xl font-bold tracking-tight bg-gradient-to-r from-cyan-400 via-blue-400 to-indigo-300 bg-clip-text text-transparent">
+            ChronoGlow
+          </h1>
+          <p class="text-[11px] text-slate-400">跨平台呼吸光倒數計時器</p>
+        </div>
+      </div>
+
+      <!-- 工具列 -->
+      <div class="flex items-center flex-wrap gap-2 text-xs">
+        
+        <!-- 下拉式預設選單：小螢幕靠左對齊且不超過視窗寬度，大螢幕靠右對齊，絕不裁切 -->
+        <div class="relative" id="presetDropdownWrapper">
+          <button id="presetDropdownBtn" onclick="togglePresetDropdown()" class="px-3 py-2 rounded-xl border border-slate-700 bg-slate-900/90 hover:bg-slate-800 hover:border-cyan-500/50 text-slate-200 flex items-center gap-2 transition justify-between">
+            <span class="flex items-center gap-1.5 truncate">
+              <span class="text-cyan-400">⚡</span>
+              <span id="currentPresetLabel" class="font-medium truncate max-w-[110px]">快速預設 (4)</span>
+            </span>
+            <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          <!-- 修正小螢幕左邊裁切：left-0 sm:left-auto sm:right-0 + w-[min(18rem,calc(100vw-2rem))] -->
+          <div id="presetDropdownMenu" class="hidden absolute left-0 sm:left-auto sm:right-0 mt-2 w-[min(18rem,calc(100vw-2rem))] glass-card rounded-2xl shadow-2xl border border-slate-700/80 p-2.5 z-40 space-y-2">
+            <div class="relative">
+              <input id="presetSearchInput" type="text" oninput="renderPresetDropdownItems()" placeholder="搜尋預設名稱或標籤..." class="w-full pl-7 pr-2.5 py-1.5 rounded-lg bg-slate-950/90 border border-slate-700 text-xs text-slate-200 placeholder-slate-500 focus:border-cyan-500 outline-none" />
+              <svg class="w-3.5 h-3.5 text-slate-500 absolute left-2 top-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+
+            <div id="presetDropdownList" class="max-h-56 overflow-y-auto space-y-1 pr-0.5"></div>
+
+            <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
+              <span id="presetTotalHint" class="text-[11px] text-slate-500">共 4 組樣板</span>
+              <button onclick="closePresetDropdown(); openPresetManagerModal();" class="px-2.5 py-1 rounded-lg bg-cyan-600/20 hover:bg-cyan-600/35 text-cyan-300 border border-cyan-500/30 font-medium transition">
+                ✏️ 管理 / 新增
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 將目前設定值存回預設的上方快捷按鈕 -->
+        <button onclick="saveCurrentToPreset()" class="px-2.5 py-2 rounded-xl border border-cyan-500/35 bg-cyan-950/40 hover:bg-cyan-900/50 text-cyan-300 flex items-center gap-1 transition shrink-0" title="將目前的倒數時間與標籤存回預設樣板">
+          <span>💾</span>
+          <span class="font-medium">存回預設</span>
+        </button>
+
+        <!-- 統一系統設定頁入口按鈕（整合主題、音效、振動、防驚嚇、TTS、預設管理） -->
+        <button onclick="openSettingsPage()" class="px-3 py-2 rounded-xl border border-slate-700 bg-slate-900/90 hover:bg-slate-800 hover:border-cyan-500/50 text-slate-200 flex items-center gap-1.5 transition" title="開啟系統設定頁（主題、音效、振動、語音）">
+          <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span class="font-medium">設定</span>
+        </button>
+
+        <!-- 升級：高辨識度「螢幕常亮」發光開關（一眼辨識開/關） -->
+        <button id="wakeLockBtn" onclick="toggleWakeLock()" class="px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-900/80 hover:bg-slate-800 text-slate-400 flex items-center gap-2 transition-all duration-300" title="切換計時期間是否保持螢幕常亮">
+          <span id="wakeLockDot" class="w-2.5 h-2.5 rounded-full bg-slate-600 ring-2 ring-slate-700 transition-all duration-300"></span>
+          <span id="wakeLockText" class="font-medium">常亮：關</span>
+          <!-- 迷你視覺撥片 -->
+          <span id="wakeLockTrack" class="w-7 h-4 rounded-full bg-slate-800 border border-slate-700 relative inline-flex items-center p-0.5 transition-all duration-300">
+            <span id="wakeLockThumb" class="w-3 h-3 rounded-full bg-slate-500 transform translate-x-0 transition-transform duration-300"></span>
+          </span>
+        </button>
+
+        <button onclick="toggleZenMode()" class="px-3 py-2 rounded-xl border border-slate-700 bg-slate-900/80 hover:bg-slate-800 text-slate-300 flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+          </svg>
+          <span>禪意</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 主要核心視圖區塊 -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1 items-start">
+      
+      <!-- 左側：精簡時間條 + 可點擊選時呼吸光環 (7 Columns) -->
+      <section class="lg:col-span-7 flex flex-col items-center">
+        
+        <!-- 改版：精簡緊湊版時間資訊條（單行/雙排緊湊顯示，不佔高度） -->
+        <div class="w-full glass-card rounded-xl px-3 py-2 mb-4 shadow-lg">
+          <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs font-mono">
+            <div class="flex items-center gap-1.5">
+              <span class="text-slate-500 text-[11px]">開始</span>
+              <span id="displayStartTime" class="text-slate-200 font-semibold">--:--:--</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-slate-500 text-[11px]">預計</span>
+              <span id="displayPlannedEndTime" class="text-slate-200 font-semibold">--:--:--</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-slate-500 text-[11px]">實際</span>
+              <span id="displayActualEndTime" class="text-slate-200 font-semibold">--:--:--</span>
+            </div>
+            <div class="flex items-center gap-1.5 ml-auto">
+              <span id="statusDot" class="w-2 h-2 rounded-full bg-cyan-400"></span>
+              <span id="statusLabel" class="text-cyan-400 text-[11px] font-sans font-medium">準備中</span>
+              <span id="displayStatusText" class="text-cyan-300 font-bold hidden"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 核心呼吸燈光環（支援點擊圓盤直接快速選時間） -->
+        <div class="relative my-3 flex items-center justify-center">
+          <div id="timerBreathingRing" onclick="onDialClick()" class="w-72 h-72 md:w-80 md:h-80 rounded-full transition-all duration-700 flex items-center justify-center glass-card p-4 relative glow-normal border-2 border-cyan-500/30 cursor-pointer group" title="點擊圓盤快速選擇臨時倒數時間">
+            <svg class="absolute inset-0 w-full h-full -rotate-90 pointer-events-none p-3" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="44" class="stroke-slate-800/80" stroke-width="4" fill="transparent" />
+              <circle id="progressCircle" cx="50" cy="50" r="44" stroke-dasharray="276.46" stroke-dashoffset="0" stroke-linecap="round" class="stroke-cyan-400 transition-all duration-300 ease-linear" stroke-width="5" fill="transparent" />
+            </svg>
+
+            <div class="relative z-10 flex flex-col items-center text-center select-none">
+              <div id="timerTagBadge" class="px-3 py-0.5 mb-2 rounded-full text-xs font-medium bg-cyan-950/80 border border-cyan-800 text-cyan-300">
+                專注工作
+              </div>
+              <div id="timerDisplay" class="text-4xl md:text-5xl font-extrabold font-mono tracking-tight text-white drop-shadow-[0_0_12px_rgba(255,255,255,0.4)] group-hover:scale-105 transition-transform">
+                25:00
+              </div>
+              <div id="overtimeNotice" class="mt-2 text-xs font-mono font-medium text-slate-400 flex items-center gap-1.5 opacity-90">
+                <span>目標: 25:00</span>
+              </div>
+              <!-- 臨時選時提示徽章（待機/完成時顯示） -->
+              <div id="dialClickHint" class="mt-2.5 text-[11px] text-cyan-400/80 group-hover:text-cyan-300 flex items-center gap-1 transition">
+                <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5" />
+                </svg>
+                <span>點圓盤快速選時</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 計時控制器按鈕群（精簡防換行，手機單行顯示） -->
+        <div class="flex items-center justify-center gap-2 sm:gap-3 mt-5 w-full">
+          <button id="startPauseBtn" onclick="toggleStartPause()" class="px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl theme-btn-primary hover:brightness-110 text-white text-sm font-semibold shadow-lg active:scale-95 transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
+            <svg id="startIcon" class="w-4 h-4 sm:w-5 sm:h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span id="startPauseText">開始</span>
+          </button>
+
+          <button id="stopBtn" onclick="stopAndFinishTimer()" disabled class="px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl border border-slate-700 bg-slate-900/90 text-slate-300 hover:bg-rose-950/40 hover:text-rose-400 hover:border-rose-700/60 text-sm font-medium transition active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-1.5 whitespace-nowrap shrink-0">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span id="stopBtnText">完成</span>
+          </button>
+
+          <button onclick="resetTimer()" class="p-2.5 sm:p-3 rounded-xl border border-slate-700 bg-slate-900/80 text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition active:scale-95 shrink-0" title="重設回到設定值">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- 振動進行中提示與一鍵關閉振動按鈕（平時隱藏，提醒振動時顯示） -->
+        <div id="activeVibrateBanner" class="hidden mt-3 w-full max-w-sm px-3.5 py-2 rounded-xl bg-rose-950/80 border border-rose-500/60 shadow-lg flex items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2 h-2 rounded-full bg-rose-400 animate-ping shrink-0"></span>
+            <span id="activeVibrateBannerText" class="text-xs text-rose-200 font-medium truncate">📳 正在振動提醒中，點擊可立即關閉</span>
+          </div>
+          <button type="button" onclick="stopVibrationNow(false)" class="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold shadow active:scale-95 transition whitespace-nowrap shrink-0">
+            🔕 關閉振動
+          </button>
+        </div>
+
+        <!-- 快速加減時間微調按鈕 -->
+        <div class="flex items-center gap-2 mt-3.5 text-xs font-mono">
+          <button onclick="adjustTime(-60)" class="px-2.5 py-1 rounded-lg border border-slate-800 bg-slate-900/60 text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition">-1 分</button>
+          <button onclick="adjustTime(60)" class="px-2.5 py-1 rounded-lg border border-slate-800 bg-slate-900/60 text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition">+1 分</button>
+          <button onclick="adjustTime(300)" class="px-2.5 py-1 rounded-lg border border-slate-800 bg-slate-900/60 text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition">+5 分</button>
+        </div>
+
+        <!-- 流程即時執行記錄 -->
+        <div class="w-full glass-card rounded-2xl p-4 mt-6 shadow-xl">
+          <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-slate-800 text-xs">
+            <div class="flex items-center gap-2 font-semibold text-slate-300">
+              <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+              <span>本次執行記錄 (Execution Log)</span>
+            </div>
+            <button onclick="clearCurrentLogs()" class="text-slate-500 hover:text-slate-400">清除日誌</button>
+          </div>
+          <div id="liveLogsContainer" class="max-h-44 overflow-y-auto space-y-1.5 text-xs font-mono pr-1 text-slate-300">
+            <div class="text-slate-500 italic py-2 text-center">尚未啟動計時，點擊開始後將自動追蹤完整事件流...</div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- 右側：設定面板、多組規則、音效與歷史記錄 (5 Columns) -->
+      <section class="lg:col-span-5 space-y-5">
+        
+        <div class="glass-card rounded-2xl p-1.5 flex gap-1">
+          <button id="tabBtnRules" onclick="switchRightTab('rules')" class="flex-1 py-2 text-xs font-semibold rounded-xl bg-cyan-600/30 text-cyan-300 border border-cyan-500/40 transition">
+            提醒排程
+          </button>
+          <button id="tabBtnHistory" onclick="switchRightTab('history')" class="flex-1 py-2 text-xs font-semibold rounded-xl text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition">
+            歷史記錄 (<span id="historyCountBadge">0</span>)
+          </button>
+        </div>
+
+        <!-- Tab 1: 提醒排程與時間設定 -->
+        <div id="tabContentRules" class="glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+              <svg class="w-4 h-4 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+              </svg>
+              <span>基礎倒數與定時提醒</span>
+            </h2>
+            <button onclick="openSettingsPage()" class="text-[11px] text-cyan-400 hover:text-cyan-300 flex items-center gap-1">
+              <span>⚙️ 音效 / 振動設定</span>
+            </button>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1">設定分鐘 (0~999)</label>
+                <input id="inputTargetMinutes" type="text" inputmode="numeric" value="25" oninput="handleNumericInput(this, 0, 999, 'baseTimeError'); onBaseTimeInputChange();" onblur="finalizeNumericInput(this, 0, 999, 0); onBaseTimeInputChange();" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 font-mono text-slate-100 text-sm focus:border-cyan-500 outline-none transition" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1">設定秒數 (0~59)</label>
+                <input id="inputTargetSeconds" type="text" inputmode="numeric" value="0" oninput="handleNumericInput(this, 0, 59, 'baseTimeError'); onBaseTimeInputChange();" onblur="finalizeNumericInput(this, 0, 59, 0); onBaseTimeInputChange();" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 font-mono text-slate-100 text-sm focus:border-cyan-500 outline-none transition" />
+              </div>
+            </div>
+            <div id="baseTimeError" class="hidden text-[11px] text-rose-400 font-medium"></div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">任務標籤</label>
+            <input id="inputTimerTag" type="text" value="專注工作" oninput="syncTagBadge()" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-100 text-sm focus:border-cyan-500 outline-none" placeholder="例如：番茄鐘、會議、運動" />
+          </div>
+
+          <div class="pt-2 border-t border-slate-800">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold text-slate-300">多組自定提醒規則</span>
+              <button onclick="openRuleEditorModal()" class="px-2.5 py-1 rounded-lg bg-cyan-600/20 hover:bg-cyan-600/35 border border-cyan-500/30 text-xs text-cyan-300 flex items-center gap-1 font-medium transition">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                <span>新增規則</span>
+              </button>
+            </div>
+
+            <div id="rulesList" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <!-- Tab 2: 歷史記錄列表 -->
+        <div id="tabContentHistory" class="glass-card rounded-2xl p-5 space-y-4 hidden">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+              <svg class="w-4 h-4 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+              </svg>
+              <span>計時歷史與執行明細</span>
+            </h2>
+            <div class="flex items-center gap-2 text-xs">
+              <button onclick="exportHistoryJSON()" class="text-slate-400 hover:text-cyan-300">匯出 JSON</button>
+              <button onclick="askClearAllHistory()" class="text-rose-400 hover:text-rose-300">清空</button>
+            </div>
+          </div>
+
+          <div id="historyListContainer" class="space-y-3 max-h-96 overflow-y-auto pr-1"></div>
+        </div>
+
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- =====================================================================
+       站內互動彈窗群
+       ===================================================================== -->
+
+  <!-- 統一系統設定頁 (Settings Page Overlay) -->
+  <div id="settingsPageModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 sm:p-5">
+    <div class="glass-card rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col border border-slate-700/80 shadow-2xl overflow-hidden">
+      <!-- 頂部固定列 -->
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800 shrink-0">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <h3 class="text-base font-bold text-white">系統設定</h3>
+        </div>
+        <button onclick="closeSettingsPage()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition">完成</button>
+      </div>
+
+      <!-- 可捲動設定內容區 -->
+      <div class="p-5 overflow-y-auto space-y-5 text-xs">
+
+        <!-- 區塊 1：外觀主題與顯示 -->
+        <section class="space-y-3">
+          <div class="text-[11px] uppercase tracking-wider text-cyan-400 font-bold">🎨 外觀主題與顯示</div>
+          <div id="themeSettingsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <!-- 動態渲染 6 款視覺色卡 -->
+          </div>
+          <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 flex items-center justify-between gap-2">
+            <div>
+              <div class="font-semibold text-slate-200">螢幕保持常亮</div>
+              <div class="text-[11px] text-slate-400">計時進行中防止手機自動鎖屏</div>
+            </div>
+            <button onclick="toggleWakeLock()" id="settingsWakeLockBtn" class="px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800 text-slate-300 font-medium shrink-0 transition">
+              目前：關
+            </button>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="font-semibold text-slate-200">呼吸燈頻率</div>
+                <div class="text-[11px] text-slate-400">調整圓盤光暈的呼吸律動速度（0 關閉 ～ 3.0x 疾速）</div>
+              </div>
+              <span id="breathSpeedLabel" class="px-2 py-0.5 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 font-mono text-[11px] font-semibold shrink-0">1.0x (標準)</span>
+            </div>
+            <input id="breathSpeedSlider" type="range" min="0" max="3" step="0.25" value="1" oninput="onBreathSpeedChange(this.value)" class="w-full accent-cyan-400 cursor-pointer" />
+            <div class="flex flex-wrap gap-1.5 text-[11px] font-mono">
+              <button type="button" onclick="setBreathSpeedPreset(0)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-600/30 text-slate-300 hover:text-cyan-300 transition">關閉 (0)</button>
+              <button type="button" onclick="setBreathSpeedPreset(0.5)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-600/30 text-slate-300 hover:text-cyan-300 transition">慢速 (0.5x)</button>
+              <button type="button" onclick="setBreathSpeedPreset(1)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-600/30 text-slate-300 hover:text-cyan-300 transition">標準 (1.0x)</button>
+              <button type="button" onclick="setBreathSpeedPreset(2)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-600/30 text-slate-300 hover:text-cyan-300 transition">快速 (2.0x)</button>
+              <button type="button" onclick="setBreathSpeedPreset(3)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-600/30 text-slate-300 hover:text-cyan-300 transition">疾速 (3.0x)</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 區塊 2：音效與防驚嚇 -->
+        <section class="space-y-3 pt-4 border-t border-slate-800">
+          <div class="text-[11px] uppercase tracking-wider text-cyan-400 font-bold">🔊 提示音與防驚嚇</div>
+
+          <label class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 flex items-center justify-between cursor-pointer">
+            <div>
+              <div class="font-semibold text-slate-200">音量防驚嚇漸強 (0.5 秒)</div>
+              <div class="text-[11px] text-slate-400">提示音由小到大平滑淡入 0.5 秒</div>
+            </div>
+            <input id="chkFadeIn" type="checkbox" checked class="rounded bg-slate-900 border-slate-700 text-cyan-500 focus:ring-0" />
+          </label>
+        </section>
+
+        <!-- 區塊 3：振動設定（含完整教學、輸入檢查與長時間振動模式） -->
+        <section class="space-y-3 pt-4 border-t border-slate-800">
+          <div class="text-[11px] uppercase tracking-wider text-cyan-400 font-bold">📳 振動控制與長時間振動</div>
+
+          <label class="flex items-center justify-between cursor-pointer p-3 rounded-xl bg-slate-900/70 border border-slate-800">
+            <span class="font-semibold text-slate-200">啟用振動提醒</span>
+            <input id="chkVibrate" type="checkbox" checked onchange="onVibrateToggleChange()" class="rounded bg-slate-900 border-slate-700 text-cyan-500 focus:ring-0" />
+          </label>
+
+          <div id="vibrateConfigBox" class="space-y-3 transition-opacity">
+            <!-- 振動模式選擇（支援長時間振動與持續振動） -->
+            <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <label class="text-[11px] font-semibold text-slate-300">振動模式</label>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="testVibrationPattern()" class="text-cyan-400 hover:underline font-medium">測試振動</button>
+                  <button id="btnStopSettingsVibTest" type="button" onclick="stopVibrationNow(false)" class="hidden px-2 py-0.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-semibold animate-pulse transition">停止振動</button>
+                </div>
+              </div>
+
+              <select id="vibrateModeSelect" onchange="onVibrateModeChange()" class="w-full min-w-0 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-200 text-xs focus:border-cyan-500 outline-none">
+                <optgroup label="常用預設（短 → 長）">
+                  <option value="preset_short">輕觸短震（0.15 秒）</option>
+                  <option value="preset_double">雙擊短震（標準 0.2s × 2）</option>
+                  <option value="preset_triple">三連急促（短-短-中）</option>
+                  <option value="preset_long">單次長震（1 秒）</option>
+                  <option value="preset_strong">強提醒長雙震（0.6s × 2）</option>
+                  <option value="preset_sos">SOS 警訊長短震</option>
+                </optgroup>
+                <optgroup label="長時間與自訂">
+                  <option value="long_sec">長時間連續振動（自訂 1~60 秒）</option>
+                  <option value="continuous">無限持續振動（直到手動停止）</option>
+                  <option value="custom">自訂節奏（手動輸入毫秒）</option>
+                </optgroup>
+              </select>
+
+              <!-- 長時間振動秒數設定面板 -->
+              <div id="longVibrateRow" class="hidden space-y-2 pt-1">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="text-[11px] text-slate-400 shrink-0">持續振動秒數 (1~60 秒)</label>
+                  <input id="longVibrateSecInput" type="text" inputmode="numeric" value="5" oninput="handleNumericInput(this, 1, 60, 'longVibError'); saveVibratePrefs();" onblur="finalizeNumericInput(this, 1, 60, 5); saveVibratePrefs();" class="w-20 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 font-mono text-center text-white focus:border-cyan-500 outline-none" />
+                </div>
+                <div class="flex flex-wrap gap-1.5 text-[11px] font-mono">
+                  <button type="button" onclick="setLongVibrateSec(3)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-600/30 text-slate-300 hover:text-cyan-300 transition">3秒</button>
+                  <button type="button" onclick="setLongVibrateSec(5)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-600/30 text-slate-300 hover:text-cyan-300 transition">5秒</button>
+                  <button type="button" onclick="setLongVibrateSec(10)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-600/30 text-slate-300 hover:text-cyan-300 transition">10秒</button>
+                  <button type="button" onclick="setLongVibrateSec(15)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-600/30 text-slate-300 hover:text-cyan-300 transition">15秒</button>
+                  <button type="button" onclick="setLongVibrateSec(30)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-600/30 text-slate-300 hover:text-cyan-300 transition">30秒</button>
+                </div>
+                <div id="longVibError" class="hidden text-[11px] text-rose-400 font-medium"></div>
+              </div>
+
+              <div id="continuousVibrateHint" class="hidden text-[11px] text-amber-300 bg-amber-950/30 border border-amber-800/40 rounded-lg px-2.5 py-1.5">
+                🔔 提醒觸發後將持續反覆振動（震 0.8 秒、停 0.25 秒），直到您點擊「停止振動」、「暫停」或「完成」為止。
+              </div>
+
+              <!-- 自訂振動節奏輸入（僅選「自訂節奏」時顯示） -->
+              <div id="customVibratePatternBox" class="hidden space-y-2 pt-1">
+                <label class="block text-[11px] font-semibold text-slate-300">自訂振動節奏（單位：毫秒 ms）</label>
+                <input id="vibrationPatternInput" type="text" value="200, 100, 200" oninput="validateVibrationInput(this, 'vibPatternError', 'vibPatternValid'); saveVibratePrefs();" onblur="normalizeVibrationInput(this, 'vibPatternError', 'vibPatternValid'); saveVibratePrefs();" class="w-full min-w-0 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 font-mono text-slate-200 text-xs focus:border-cyan-500 outline-none transition" placeholder="例如：200, 100, 200（留空不振動）" />
+
+                <!-- 錯誤提示與有效節奏即時回饋 -->
+                <div id="vibPatternError" class="hidden text-[11px] text-rose-400 font-medium bg-rose-950/30 border border-rose-800/50 rounded-lg px-2.5 py-1.5"></div>
+                <div id="vibPatternValid" class="text-[11px] text-emerald-400">✓ 有效節奏：共 2 次振動（總時長 0.5 秒）</div>
+
+                <!-- 說明與教學卡片 + 一鍵範例快填 -->
+                <div class="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/90 space-y-2 text-[11px] text-slate-400 leading-relaxed">
+                  <div>
+                    <span class="text-cyan-400 font-semibold">💡 輸入教學：</span>
+                    以<span class="text-slate-200 font-mono">半形逗號 ,</span> 分隔「<span class="text-slate-200">震動, 停頓, 震動, 停頓...</span>」（1000 毫秒 = 1 秒，單段範圍 10~30000）。
+                  </div>
+                  <div class="text-slate-500">
+                    範例：<code class="text-cyan-300">200, 100, 200</code> 代表「震 0.2 秒 → 停 0.1 秒 → 震 0.2 秒」；只填一個數字 <code class="text-cyan-300">3000</code> 代表連續長震 3 秒。
+                  </div>
+                  <div class="flex flex-wrap gap-1.5 pt-0.5">
+                    <button type="button" onclick="applyVibExample('150')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-600/30 text-slate-300 hover:text-cyan-300 transition">輕短震</button>
+                    <button type="button" onclick="applyVibExample('200, 100, 200')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-600/30 text-slate-300 hover:text-cyan-300 transition">雙連震</button>
+                    <button type="button" onclick="applyVibExample('300, 100, 300, 100, 500')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-600/30 text-slate-300 hover:text-cyan-300 transition">急促警報</button>
+                    <button type="button" onclick="applyVibExample('3000')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-600/30 text-slate-300 hover:text-cyan-300 transition">長震 3 秒</button>
+                    <button type="button" onclick="applyVibExample('5000')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-600/30 text-slate-300 hover:text-cyan-300 transition">長震 5 秒</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 區塊 4：語音播報 (TTS) -->
+        <section class="space-y-2.5 pt-4 border-t border-slate-800">
+          <div class="text-[11px] uppercase tracking-wider text-cyan-400 font-bold">🗣️ 語音合成播報 (TTS)</div>
+          <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2.5">
+            <label class="flex items-center justify-between cursor-pointer">
+              <span class="text-slate-200 font-semibold">啟用語音朗讀</span>
+              <input id="chkTTS" type="checkbox" checked class="rounded bg-slate-900 border-slate-700 text-cyan-500 focus:ring-0" />
+            </label>
+            <div class="flex items-center gap-2">
+              <select id="ttsVoiceSelect" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-200 text-[11px] outline-none focus:border-cyan-500">
+                <option value="">自動選擇中文語音</option>
+              </select>
+              <button onclick="testTTS()" class="px-3 py-1.5 rounded-lg bg-cyan-600/25 hover:bg-cyan-600/40 border border-cyan-500/40 text-cyan-300 font-medium shrink-0 transition">
+                🔊 試聽語音
+              </button>
+            </div>
+            <div id="ttsStatusHint" class="text-[11px] text-slate-400">偵測系統語音引擎中...</div>
+          </div>
+        </section>
+
+        <!-- 區塊 5：其他管理快捷入口 -->
+        <section class="pt-4 border-t border-slate-800 flex items-center justify-between gap-2">
+          <div>
+            <div class="font-semibold text-slate-200">預設時間樣板管理</div>
+            <div class="text-[11px] text-slate-400">新增、編輯或還原常用倒數樣板</div>
+          </div>
+          <button onclick="closeSettingsPage(); openPresetManagerModal();" class="px-3.5 py-2 rounded-xl bg-cyan-600/20 hover:bg-cyan-600/35 border border-cyan-500/40 text-cyan-300 font-medium shrink-0 transition">
+            ✏️ 管理預設
+          </button>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- 0. 圓盤點擊「臨時快速選時」視窗 (Quick Dial Time Picker) -->
+  <div id="quickTimeModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl w-full max-w-sm p-5 border border-cyan-500/30 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between pb-2.5 border-b border-slate-800">
+        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+          <span>臨時快速選擇倒數時間</span>
+        </h3>
+        <button onclick="closeQuickTimeModal()" class="text-slate-400 hover:text-white p-1">✕</button>
+      </div>
+
+      <!-- 常用臨時時間圓角快選網格 -->
+      <div class="space-y-2">
+        <div class="text-[11px] text-slate-400">點選快速填入：</div>
+        <div class="grid grid-cols-5 gap-1.5 text-xs font-mono">
+          <button onclick="setQuickModalTime(0, 30)" class="py-2 rounded-xl bg-slate-900 hover:bg-cyan-600/30 hover:text-cyan-300 border border-slate-800 hover:border-cyan-500/50 transition">30s</button>
+          <button onclick="setQuickModalTime(1, 0)" class="py-2 rounded-xl bg-slate-900 hover:bg-cyan-600/30 hover:text-cyan-300 border border-slate-800 hover:border-cyan-500/50 transition">1m</button>
+          <button onclick="setQuickModalTime(3, 0)" class="py-2 rounded-xl bg-slate-900 hover:bg-cyan-600/30 hover:text-cyan-300 border border-slate-800 hover:border-cyan-500/50 transition">3m</button>
+          <button onclick="setQuickModalTime(5, 0)" class="py-2 rounded-xl bg-slate-900 hover:bg-cyan-600/30 hover:text-cyan-300 border border-slate-800 hover:border-cyan-500/50 transition">5m</button>
+          <button onclick="setQuickModalTime(10, 0)" class="py-2 rounded-xl bg-slate-900 hover:bg-cyan-600/30 hover:text-cyan-300 border border-slate-800 hover:border-cyan-500/50 transition">10m</button>
+          <button onclick="setQuickModalTime(15, 0)" class="py-2 rounded-xl bg-slate-900 hover:bg-cyan-600/30 hover:text-cyan-300 border border-slate-800 hover:border-cyan-500/50 transition">15m</button>
+          <button onclick="setQuickModalTime(20, 0)" class="py-2 rounded-xl bg-slate-900 hover:bg-cyan-600/30 hover:text-cyan-300 border border-slate-800 hover:border-cyan-500/50 transition">20m</button>
+          <button onclick="setQuickModalTime(25, 0)" class="py-2 rounded-xl bg-slate-900 hover:bg-cyan-600/30 hover:text-cyan-300 border border-slate-800 hover:border-cyan-500/50 transition">25m</button>
+          <button onclick="setQuickModalTime(30, 0)" class="py-2 rounded-xl bg-slate-900 hover:bg-cyan-600/30 hover:text-cyan-300 border border-slate-800 hover:border-cyan-500/50 transition">30m</button>
+          <button onclick="setQuickModalTime(60, 0)" class="py-2 rounded-xl bg-slate-900 hover:bg-cyan-600/30 hover:text-cyan-300 border border-slate-800 hover:border-cyan-500/50 transition">60m</button>
+        </div>
+      </div>
+
+      <!-- 自定分秒微調 -->
+      <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div>
+            <label class="block text-slate-400 mb-1 text-[11px]">分鐘 (0~999)</label>
+            <input id="quickMinInput" type="text" inputmode="numeric" value="5" oninput="handleNumericInput(this, 0, 999, 'quickTimeError')" onblur="finalizeNumericInput(this, 0, 999, 0)" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 font-mono text-base text-center text-white focus:border-cyan-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1 text-[11px]">秒數 (0~59)</label>
+            <input id="quickSecInput" type="text" inputmode="numeric" value="0" oninput="handleNumericInput(this, 0, 59, 'quickTimeError')" onblur="finalizeNumericInput(this, 0, 59, 0)" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 font-mono text-base text-center text-white focus:border-cyan-500 outline-none" />
+          </div>
+        </div>
+        <div id="quickTimeError" class="hidden text-[11px] text-rose-400"></div>
+      </div>
+
+      <div class="flex items-center gap-2 pt-1">
+        <button onclick="applyQuickTime(false)" class="flex-1 py-2.5 rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-200 font-medium text-xs transition">套用時間</button>
+        <button onclick="applyQuickTime(true)" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold text-xs shadow-lg transition">套用並立即開始</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1. 多組自定提醒規則新增/編輯視窗（強化「倒數結束後未停止前」規則與分/秒單位） -->
+  <div id="ruleEditorModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl w-full max-w-md p-5 border border-slate-700/80 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <h3 id="ruleModalTitle" class="text-base font-bold text-white flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+          <span>新增自定提醒規則</span>
+        </h3>
+        <button onclick="closeRuleEditorModal()" class="text-slate-400 hover:text-white p-1">✕</button>
+      </div>
+
+      <input type="hidden" id="editRuleId" value="" />
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-400 mb-1">規則名稱 (留空自動產生)</label>
+          <input id="ruleNameInput" type="text" placeholder="例如：倒數結束後每 30 秒持續提醒" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white focus:border-cyan-500 outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-slate-400 mb-1">觸發時機與類型</label>
+          <select id="ruleTypeSelect" onchange="onRuleTypeChange()" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white focus:border-cyan-500 outline-none">
+            <optgroup label="── 倒數結束後 (未按停止前 / 超時持續) ──">
+              <option value="overtime_interval">倒數結束後：每 N 分/秒持續提醒 (直到停止)</option>
+              <option value="overtime_milestone">倒數結束後：再持續 N 分/秒時提醒 (單次)</option>
+            </optgroup>
+            <optgroup label="── 倒數進行中 ──">
+              <option value="interval">倒數中：每 N 分/秒循環提醒</option>
+              <option value="milestone">倒數中：剩餘 N 分/秒時提醒 (單次)</option>
+            </optgroup>
+            <optgroup label="── 起訖節點 ──">
+              <option value="start">計時啟動時</option>
+              <option value="finish">倒數歸零瞬間</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <!-- 數值與單位設定（grid 排版徹底防止手機破窗） -->
+        <div id="ruleTimingBlock" class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 space-y-3 overflow-hidden">
+          <div id="ruleIntervalRow">
+            <label id="ruleIntervalLabel" class="block text-slate-400 mb-1">間隔數值 (1~999)</label>
+            <div class="grid grid-cols-[minmax(0,1fr)_5.5rem] gap-2">
+              <input id="ruleIntervalInput" type="text" inputmode="numeric" value="1" oninput="handleNumericInput(this, 1, 999, 'ruleNumError')" onblur="finalizeNumericInput(this, 1, 999, 1)" class="w-full min-w-0 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 font-mono text-white focus:border-cyan-500 outline-none" />
+              <select id="ruleUnitSelect" class="w-full min-w-0 px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-cyan-300 font-medium focus:border-cyan-500 outline-none">
+                <option value="min">分鐘</option>
+                <option value="sec">秒鐘</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="ruleStartTimingRow">
+            <label class="block text-slate-400 mb-1">循環起算時機</label>
+            <select id="ruleStartTimingSelect" onchange="onRuleStartTimingChange()" class="w-full min-w-0 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-white focus:border-cyan-500 outline-none">
+              <option value="from_start">從頭開始計時即循環</option>
+              <option value="after_n_min">開始 N 分鐘後才開始循環</option>
+              <option value="last_n_min">倒數剩餘 N 分鐘內才開始循環</option>
+            </select>
+          </div>
+
+          <div id="ruleOffsetRow" class="hidden">
+            <label id="ruleOffsetLabel" class="block text-slate-400 mb-1">偏移分鐘數 N (1~999)</label>
+            <input id="ruleOffsetInput" type="text" inputmode="numeric" value="5" oninput="handleNumericInput(this, 1, 999, 'ruleNumError')" onblur="finalizeNumericInput(this, 1, 999, 5)" class="w-full min-w-0 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 font-mono text-white focus:border-cyan-500 outline-none" />
+          </div>
+
+          <div id="ruleNumError" class="hidden text-[11px] text-rose-400"></div>
+        </div>
+
+        <div>
+          <label class="block text-slate-400 mb-1">指定提示音</label>
+          <div class="flex gap-1.5">
+            <select id="ruleSoundSelect" onchange="onRuleSoundSelectChange()" class="flex-1 min-w-0 px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white focus:border-cyan-500 outline-none">
+              <!-- 動態填入 16 種提示音 + 自定 MP3 + 無音效 -->
+            </select>
+            <button type="button" onclick="previewRuleModalSound()" class="px-2.5 py-2 rounded-xl bg-cyan-600/20 hover:bg-cyan-600/35 border border-cyan-500/40 text-cyan-300 transition shrink-0" title="試聽所選音效">▶</button>
+          </div>
+          <div id="ruleCustomAudioBox" class="hidden mt-2.5 p-3 rounded-xl border border-slate-700/80 bg-slate-900/60 space-y-2">
+            <label class="block text-[11px] font-semibold text-slate-300">此規則自定 MP3 / 音訊檔</label>
+            <input type="file" id="ruleCustomAudioInput" accept="audio/*" onchange="handleRuleAudioUpload(event)" class="block w-full text-xs text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-cyan-600/30 file:text-cyan-300 hover:file:bg-cyan-600/40 cursor-pointer" />
+            <div id="ruleCustomAudioPreview" class="hidden flex items-center justify-between text-xs pt-0.5 gap-2">
+              <span id="ruleCustomAudioName" class="text-slate-300 truncate flex-1 min-w-0">尚未載入音訊</span>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="previewRuleModalSound()" class="text-cyan-400 hover:underline">試聽</button>
+                <button type="button" onclick="clearRuleCustomAudio()" class="text-rose-400 hover:underline">清除</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 規則振動設定（與系統設定完全一致，可獨立關閉此規則振動） -->
+        <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2.5 overflow-hidden">
+          <div class="flex items-center justify-between gap-2">
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input id="chkRuleVibrate" type="checkbox" checked onchange="onRuleVibrateToggleChange()" class="rounded bg-slate-950 border-slate-600 text-cyan-500 focus:ring-0" />
+              <span class="text-[11px] font-semibold text-slate-200">📳 啟用此規則振動</span>
+            </label>
+            <div id="ruleVibTestActions" class="flex items-center gap-2">
+              <button type="button" onclick="testRuleModalVibration()" class="text-cyan-400 hover:underline font-medium">測試振動</button>
+              <button id="btnStopRuleVibTest" type="button" onclick="stopVibrationNow(false)" class="hidden px-2 py-0.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-semibold animate-pulse transition">停止振動</button>
+            </div>
+          </div>
+
+          <div id="ruleVibDisabledHint" class="hidden text-[11px] text-slate-400 bg-slate-950/60 border border-slate-800 rounded-lg px-2.5 py-1.5">
+            🔕 此規則已設為<span class="text-slate-200 font-semibold">不振動</span>（觸發時僅播放音效／語音）。
+          </div>
+
+          <div id="ruleVibConfigBody" class="space-y-2.5">
+          <select id="ruleVibrateModeSelect" onchange="onRuleVibrateModeChange()" class="w-full min-w-0 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-200 text-xs focus:border-cyan-500 outline-none">
+            <option value="none">🔕 不振動（關閉此規則振動）</option>
+            <optgroup label="常用預設（短 → 長）">
+              <option value="preset_short">輕觸短震（0.15 秒）</option>
+              <option value="preset_double">雙擊短震（標準 0.2s × 2）</option>
+              <option value="preset_triple">三連急促（短-短-中）</option>
+              <option value="preset_long">單次長震（1 秒）</option>
+              <option value="preset_strong">強提醒長雙震（0.6s × 2）</option>
+              <option value="preset_sos">SOS 警訊長短震</option>
+            </optgroup>
+            <optgroup label="長時間與自訂">
+              <option value="long_sec">長時間連續振動（自訂 1~60 秒）</option>
+              <option value="continuous">無限持續振動（直到手動停止）</option>
+              <option value="custom">自訂節奏（手動輸入毫秒）</option>
+            </optgroup>
+          </select>
+
+          <!-- 長時間振動秒數設定 -->
+          <div id="ruleLongVibrateRow" class="hidden space-y-2 pt-1">
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-[11px] text-slate-400 shrink-0">持續振動秒數 (1~60 秒)</label>
+              <input id="ruleLongVibrateSecInput" type="text" inputmode="numeric" value="5" oninput="handleNumericInput(this, 1, 60, 'ruleLongVibError')" onblur="finalizeNumericInput(this, 1, 60, 5)" class="w-20 px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 font-mono text-center text-white focus:border-cyan-500 outline-none" />
+            </div>
+            <div class="flex flex-wrap gap-1.5 text-[11px] font-mono">
+              <button type="button" onclick="setRuleLongVibrateSec(3)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-600/30 text-slate-300 hover:text-cyan-300 transition">3秒</button>
+              <button type="button" onclick="setRuleLongVibrateSec(5)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-600/30 text-slate-300 hover:text-cyan-300 transition">5秒</button>
+              <button type="button" onclick="setRuleLongVibrateSec(10)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-600/30 text-slate-300 hover:text-cyan-300 transition">10秒</button>
+              <button type="button" onclick="setRuleLongVibrateSec(15)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-600/30 text-slate-300 hover:text-cyan-300 transition">15秒</button>
+              <button type="button" onclick="setRuleLongVibrateSec(30)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-600/30 text-slate-300 hover:text-cyan-300 transition">30秒</button>
+            </div>
+            <div id="ruleLongVibError" class="hidden text-[11px] text-rose-400 font-medium"></div>
+          </div>
+
+          <div id="ruleContinuousVibrateHint" class="hidden text-[11px] text-amber-300 bg-amber-950/30 border border-amber-800/40 rounded-lg px-2.5 py-1.5">
+            🔔 觸發後將持續反覆振動（震 0.8 秒、停 0.25 秒），直到您點擊「停止振動」、「暫停」或「完成」為止。
+          </div>
+
+          <!-- 自訂振動節奏輸入（僅選「自訂節奏」時顯示） -->
+          <div id="rulePatternVibrateBox" class="hidden space-y-2">
+            <label class="block text-[11px] font-semibold text-slate-300">自訂振動節奏（單位：毫秒 ms）</label>
+            <input id="ruleVibrateInput" type="text" value="200, 100, 200" oninput="validateVibrationInput(this, 'ruleVibError', 'ruleVibValid')" onblur="normalizeVibrationInput(this, 'ruleVibError', 'ruleVibValid')" placeholder="例如：200, 100, 200（留空不振動）" class="w-full min-w-0 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 font-mono text-white text-xs focus:border-cyan-500 outline-none transition" />
+            <div id="ruleVibError" class="hidden text-[11px] text-rose-400 font-medium bg-rose-950/30 border border-rose-800/50 rounded-lg px-2.5 py-1.5"></div>
+            <div id="ruleVibValid" class="text-[11px] text-emerald-400">✓ 有效節奏：共 2 次振動（總時長 0.5 秒）</div>
+
+            <div class="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/90 space-y-2 text-[11px] text-slate-400 leading-relaxed">
+              <div>
+                <span class="text-cyan-400 font-semibold">💡 輸入教學：</span>
+                以<span class="text-slate-200 font-mono">半形逗號 ,</span> 分隔「<span class="text-slate-200">震動, 停頓, 震動, 停頓...</span>」（1000 毫秒 = 1 秒，單段範圍 10~30000）。
+              </div>
+              <div class="text-slate-500">
+                範例：<code class="text-cyan-300">200, 100, 200</code> 代表「震 0.2 秒 → 停 0.1 秒 → 震 0.2 秒」；只填一個數字 <code class="text-cyan-300">3000</code> 代表連續長震 3 秒。
+              </div>
+              <div class="flex flex-wrap gap-1.5 pt-0.5">
+                <button type="button" onclick="applyRuleVibExample('150')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-600/30 text-slate-300 hover:text-cyan-300 transition">輕短震</button>
+                <button type="button" onclick="applyRuleVibExample('200, 100, 200')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-600/30 text-slate-300 hover:text-cyan-300 transition">雙連震</button>
+                <button type="button" onclick="applyRuleVibExample('300, 100, 300, 100, 500')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-600/30 text-slate-300 hover:text-cyan-300 transition">急促警報</button>
+                <button type="button" onclick="applyRuleVibExample('3000')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-600/30 text-slate-300 hover:text-cyan-300 transition">長震 3 秒</button>
+                <button type="button" onclick="applyRuleVibExample('5000')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-cyan-600/30 text-slate-300 hover:text-cyan-300 transition">長震 5 秒</button>
+              </div>
+            </div>
+          </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-slate-400 mb-1">語音播報文字 (TTS，預設為空)</label>
+          <div class="flex gap-1.5">
+            <input id="ruleTtsInput" type="text" placeholder="留空則不朗讀，輸入文字即可語音播報" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white focus:border-cyan-500 outline-none" />
+            <button type="button" onclick="previewRuleModalTTS()" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 transition shrink-0" title="試聽這段語音">🔊</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+        <button onclick="closeRuleEditorModal()" class="px-4 py-2 rounded-xl border border-slate-700 text-slate-400 hover:text-white text-xs transition">取消</button>
+        <button onclick="saveRuleFromModal()" class="px-5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-xs transition">儲存規則</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 預設樣板管理視窗 -->
+  <div id="presetModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl w-full max-w-lg p-5 border border-slate-700/80 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+          <span>自訂預設樣板管理</span>
+        </h3>
+        <button onclick="closePresetManagerModal()" class="text-slate-400 hover:text-white p-1">✕</button>
+      </div>
+
+      <div class="p-3.5 rounded-xl border border-slate-800 bg-slate-900/70 space-y-3">
+        <div class="text-xs font-semibold text-cyan-300" id="presetFormTitle">➕ 新增計時預設樣板</div>
+        <input type="hidden" id="editPresetId" value="" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div class="sm:col-span-1">
+            <label class="block text-[11px] text-slate-400 mb-0.5">樣板名稱</label>
+            <input id="modalPresetName" type="text" placeholder="例如: 泡茶計時" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:border-cyan-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-0.5">分鐘 (0~999)</label>
+            <input id="modalPresetMin" type="text" inputmode="numeric" value="10" oninput="handleNumericInput(this, 0, 999, 'presetNumError')" onblur="finalizeNumericInput(this, 0, 999, 0)" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white font-mono focus:border-cyan-500 outline-none" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-0.5">秒數 (0~59)</label>
+            <input id="modalPresetSec" type="text" inputmode="numeric" value="0" oninput="handleNumericInput(this, 0, 59, 'presetNumError')" onblur="finalizeNumericInput(this, 0, 59, 0)" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white font-mono focus:border-cyan-500 outline-none" />
+          </div>
+        </div>
+        <div id="presetNumError" class="hidden text-[11px] text-rose-400"></div>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-0.5">任務標籤</label>
+          <input id="modalPresetTag" type="text" placeholder="例如: 料理、放鬆" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:border-cyan-500 outline-none" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button id="cancelEditPresetBtn" onclick="resetPresetForm()" class="hidden px-3 py-1.5 rounded-lg border border-slate-700 text-slate-400 hover:text-white text-xs">取消編輯</button>
+          <button onclick="savePresetItem()" class="px-4 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-xs transition">儲存預設</button>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span>現有樣板清單</span>
+          <button onclick="askRestoreDefaultPresets()" class="text-slate-500 hover:text-cyan-400 text-[11px]">恢復原廠預設</button>
+        </div>
+        <div id="modalPresetsList" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 歷史執行日誌檢視視窗 -->
+  <div id="logViewerModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl w-full max-w-lg p-5 border border-slate-700/80 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <h3 id="logViewerTitle" class="text-sm font-bold text-white">詳細執行時間軸</h3>
+        <button onclick="closeLogViewerModal()" class="text-slate-400 hover:text-white p-1">✕</button>
+      </div>
+      <div id="logViewerBody" class="max-h-80 overflow-y-auto space-y-2 text-xs font-mono text-slate-300 pr-1"></div>
+      <div class="flex justify-end pt-2 border-t border-slate-800">
+        <button onclick="closeLogViewerModal()" class="px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 通用站內確認視窗 -->
+  <div id="confirmModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-[60] hidden flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl w-full max-w-sm p-5 border border-slate-700/80 shadow-2xl space-y-4">
+      <h3 id="confirmModalTitle" class="text-sm font-bold text-white">確認操作</h3>
+      <p id="confirmModalMessage" class="text-xs text-slate-300 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-1.5 rounded-xl border border-slate-700 text-slate-400 hover:text-white text-xs">取消</button>
+        <button id="confirmModalOkBtn" onclick="executeConfirmCallback()" class="px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. 禪意全螢幕浮層 -->
+  <div id="zenOverlay" class="fixed inset-0 bg-slate-950/95 backdrop-blur-2xl z-50 hidden flex flex-col items-center justify-center p-6 select-none transition-all duration-500">
+    <button onclick="toggleZenMode()" class="absolute top-6 right-6 p-3 rounded-full bg-slate-900/80 border border-slate-700 text-slate-400 hover:text-white transition">
+      <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+
+    <div id="zenGlowRing" class="w-80 h-80 md:w-96 md:h-96 rounded-full flex flex-col items-center justify-center border-2 border-cyan-500/40 glow-normal p-6 transition-all duration-700">
+      <div id="zenTag" class="text-sm font-medium tracking-widest text-cyan-300 uppercase mb-4">專注工作</div>
+      <div id="zenTimeDisplay" class="text-6xl md:text-7xl font-extrabold font-mono text-white tracking-tight drop-shadow-[0_0_20px_rgba(6,182,212,0.6)]">
+        25:00
+      </div>
+      <div id="zenStatus" class="mt-4 text-sm font-mono text-slate-400">剩餘時間</div>
+    </div>
+
+    <div class="flex items-center gap-4 mt-12">
+      <button id="zenStartPauseBtn" onclick="toggleStartPause()" class="px-8 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-base shadow-lg transition">
+        開始計時
+      </button>
+      <button id="zenStopBtn" onclick="stopAndFinishTimer(); toggleZenMode();" class="px-6 py-3 rounded-xl border border-slate-700 text-slate-300 hover:text-white hover:bg-slate-900 transition">
+        完成並結算
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       SafeStorage: localStorage + 記憶體備援
+       ===================================================================== */
+    const SafeStorage = (() => {
+      const memoryFallback = {};
+      let storageAvailable = false;
+      try {
+        const testKey = '__chrono_storage_test__';
+        window.localStorage.setItem(testKey, '1');
+        window.localStorage.removeItem(testKey);
+        storageAvailable = true;
+      } catch (e) {
+        storageAvailable = false;
+      }
+
+      return {
+        get(key, defaultVal = null) {
+          if (storageAvailable) {
+            try {
+              const raw = window.localStorage.getItem(key);
+              if (raw !== null) return JSON.parse(raw);
+            } catch (e) {}
+          }
+          return key in memoryFallback ? memoryFallback[key] : defaultVal;
+        },
+        set(key, val) {
+          memoryFallback[key] = val;
+          if (storageAvailable) {
+            try {
+              window.localStorage.setItem(key, JSON.stringify(val));
+            } catch (e) {}
+          }
+        },
+        remove(key) {
+          delete memoryFallback[key];
+          if (storageAvailable) {
+            try {
+              window.localStorage.removeItem(key);
+            } catch (e) {}
+          }
+        }
+      };
+    })();
+
+    /* =====================================================================
+       嚴格數字輸入檢查工具
+       ===================================================================== */
+    function handleNumericInput(el, min, max, errorElId) {
+      const raw = el.value;
+      const errorEl = errorElId ? document.getElementById(errorElId) : null;
+
+      const cleaned = raw.replace(/[^\d]/g, '');
+      if (cleaned !== raw) {
+        el.value = cleaned;
+        showInputError(el, errorEl, '僅允許輸入正整數數字 (0-9)');
+        return false;
+      }
+
+      if (cleaned === '') {
+        showInputError(el, errorEl, `欄位不可為空，請輸入 ${min} ~ ${max} 之整數`);
+        return false;
+      }
+
+      const num = parseInt(cleaned, 10);
+      if (num < min || num > max) {
+        showInputError(el, errorEl, `數值超出範圍，必須介於 ${min} 到 ${max} 之間`);
+        return false;
+      }
+
+      clearInputError(el, errorEl);
+      return true;
+    }
+
+    function finalizeNumericInput(el, min, max, fallbackVal) {
+      let num = parseInt(el.value.replace(/[^\d]/g, ''), 10);
+      if (isNaN(num)) num = fallbackVal;
+      if (num < min) num = min;
+      if (num > max) num = max;
+      el.value = String(num);
+      el.classList.remove('input-error');
+    }
+
+    function validateVibrationInput(el, errorElId, validElId) {
+      const raw = el.value;
+      const val = raw.trim();
+      const errorEl = errorElId ? document.getElementById(errorElId) : null;
+      const validEl = validElId ? document.getElementById(validElId) : null;
+
+      if (val === '') {
+        clearInputError(el, errorEl);
+        if (validEl) {
+          validEl.textContent = '目前留空：此項目將不振動';
+          validEl.className = 'text-[11px] text-slate-400';
+        }
+        return true;
+      }
+
+      // 檢查全形逗號或其他非法字元
+      if (/[，、]/.test(val)) {
+        showInputError(el, errorEl, '偵測到全形逗號，請改用半形逗號「,」（離開欄位會自動修正）');
+        if (validEl) validEl.textContent = '';
+        return false;
+      }
+      if (/[^\d,\s]/.test(val)) {
+        showInputError(el, errorEl, '僅可輸入正整數與半形逗號 (,)，請勿輸入文字、負號或小數點');
+        if (validEl) validEl.textContent = '';
+        return false;
+      }
+      if (/^,|,$|,\s*,/.test(val)) {
+        showInputError(el, errorEl, '逗號格式錯誤（開頭、結尾不可有逗號，也不可連續逗號），範例：200, 100, 200');
+        if (validEl) validEl.textContent = '';
+        return false;
+      }
+
+      const nums = val.split(',').map(s => parseInt(s.trim(), 10));
+      for (const n of nums) {
+        if (isNaN(n) || n < 10) {
+          showInputError(el, errorEl, '單段時間不可小於 10 毫秒（範例：200 代表 0.2 秒）');
+          if (validEl) validEl.textContent = '';
+          return false;
+        }
+        if (n > 30000) {
+          showInputError(el, errorEl, '單段最長不可超過 30000 毫秒 (30 秒)；若需更久請切換上方「長時間 / 持續振動模式」');
+          if (validEl) validEl.textContent = '';
+          return false;
+        }
+      }
+
+      clearInputError(el, errorEl);
+      if (validEl) {
+        const vibCount = Math.ceil(nums.length / 2);
+        const totalSec = (nums.reduce((a, b) => a + b, 0) / 1000).toFixed(nums.reduce((a, b) => a + b, 0) % 1000 === 0 ? 0 : 1);
+        validEl.textContent = `✓ 有效節奏：共 ${vibCount} 次振動（總時長 ${totalSec} 秒）`;
+        validEl.className = 'text-[11px] text-emerald-400';
+      }
+      return true;
+    }
+
+    function normalizeVibrationInput(el, errorElId, validElId) {
+      if (/[，、]/.test(el.value)) {
+        el.value = el.value.replace(/[，、]/g, ', ');
+      }
+      validateVibrationInput(el, errorElId, validElId);
+    }
+
+    function showInputError(el, errorEl, msg) {
+      el.classList.add('input-error');
+      if (errorEl) {
+        errorEl.textContent = `⚠️ ${msg}`;
+        errorEl.classList.remove('hidden');
+      }
+    }
+
+    function clearInputError(el, errorEl) {
+      el.classList.remove('input-error');
+      if (errorEl) {
+        errorEl.textContent = '';
+        errorEl.classList.add('hidden');
+      }
+    }
+
+    /* =====================================================================
+       Modals & Toast
+       ===================================================================== */
+    let pendingConfirmCallback = null;
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalMessage').textContent = message;
+      pendingConfirmCallback = onConfirm;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+      pendingConfirmCallback = null;
+    }
+
+    function executeConfirmCallback() {
+      const cb = pendingConfirmCallback;
+      closeConfirmModal();
+      if (typeof cb === 'function') cb();
+    }
+
+    function closeLogViewerModal() {
+      document.getElementById('logViewerModal').classList.add('hidden');
+    }
+
+    let toastTimeout = null;
+    function showToast(title, message, isSuccess = true) {
+      const toast = document.getElementById('toastNotification');
+      document.getElementById('toastTitle').textContent = title;
+      document.getElementById('toastMessage').textContent = message;
+      const iconBox = document.getElementById('toastIconBox');
+      iconBox.className = isSuccess
+        ? 'w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0'
+        : 'w-8 h-8 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0';
+
+      toast.classList.remove('translate-y-[-140%]', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(dismissToast, 4000);
+    }
+
+    function dismissToast() {
+      const toast = document.getElementById('toastNotification');
+      toast.classList.remove('translate-y-0', 'opacity-100');
+      toast.classList.add('translate-y-[-140%]', 'opacity-0');
+    }
+
+    /* =====================================================================
+       圓盤點擊：臨時快速選時視窗
+       ===================================================================== */
+    function onDialClick() {
+      if (timerState === 'RUNNING' || timerState === 'OVERTIME') {
+        showToast('計時進行中', '若需臨時修改時間，可使用下方 -1 / +1 / +5 分微調，或暫停後再設', false);
+        return;
+      }
+      openQuickTimeModal();
+    }
+
+    function openQuickTimeModal() {
+      const curMin = Math.floor(targetDurationMs / 60000);
+      const curSec = Math.floor((targetDurationMs % 60000) / 1000);
+      document.getElementById('quickMinInput').value = String(curMin);
+      document.getElementById('quickSecInput').value = String(curSec);
+      clearInputError(document.getElementById('quickMinInput'), document.getElementById('quickTimeError'));
+      clearInputError(document.getElementById('quickSecInput'), document.getElementById('quickTimeError'));
+      document.getElementById('quickTimeModal').classList.remove('hidden');
+    }
+
+    function closeQuickTimeModal() {
+      document.getElementById('quickTimeModal').classList.add('hidden');
+    }
+
+    function setQuickModalTime(min, sec) {
+      document.getElementById('quickMinInput').value = String(min);
+      document.getElementById('quickSecInput').value = String(sec);
+      clearInputError(document.getElementById('quickMinInput'), document.getElementById('quickTimeError'));
+      clearInputError(document.getElementById('quickSecInput'), document.getElementById('quickTimeError'));
+    }
+
+    function applyQuickTime(startImmediately) {
+      const minEl = document.getElementById('quickMinInput');
+      const secEl = document.getElementById('quickSecInput');
+      const okMin = handleNumericInput(minEl, 0, 999, 'quickTimeError');
+      const okSec = handleNumericInput(secEl, 0, 59, 'quickTimeError');
+      if (!okMin || !okSec) return;
+
+      const m = parseInt(minEl.value, 10) || 0;
+      const s = parseInt(secEl.value, 10) || 0;
+      if (m === 0 && s === 0) {
+        showInputError(secEl, document.getElementById('quickTimeError'), '倒數總時長必須大於 0 秒');
+        return;
+      }
+
+      document.getElementById('inputTargetMinutes').value = String(m);
+      document.getElementById('inputTargetSeconds').value = String(s);
+      targetDurationMs = (m * 60 + s) * 1000;
+      resetTimer();
+      closeQuickTimeModal();
+
+      if (startImmediately) {
+        getAudioContext();
+        startTimer();
+      } else {
+        showToast('已設定臨時時間', `目標時間：${formatTime(targetDurationMs)}`);
+      }
+    }
+
+    /* =====================================================================
+       Audio Engine (16 種 Web Audio 合成提示音 + MP3 上傳 + 修復版 TTS)
+       ===================================================================== */
+    const SOUND_LIBRARY = [
+      // 經典與清脆
+      { id: 'bell',         icon: '🔔', name: '清脆鈴聲',     group: '經典清脆' },
+      { id: 'chime',        icon: '🎐', name: '溫柔風鈴',     group: '經典清脆' },
+      { id: 'crystal',      icon: '💎', name: '水晶叮咚',     group: '經典清脆' },
+      { id: 'piano',        icon: '🎹', name: '鋼琴柔音',     group: '經典清脆' },
+      // 禪意與舒緩
+      { id: 'woodblock',    icon: '🪵', name: '木魚禪音',     group: '禪意舒緩' },
+      { id: 'gong',         icon: '🥁', name: '深沉大鑼',     group: '禪意舒緩' },
+      { id: 'singing_bowl', icon: '🥣', name: '頌缽共鳴',     group: '禪意舒緩' },
+      { id: 'marimba',      icon: '🎼', name: '木琴輕敲',     group: '禪意舒緩' },
+      // 電子與提醒
+      { id: 'beep',         icon: '📟', name: '電子雙音',     group: '電子提醒' },
+      { id: 'triple_beep',  icon: '⚡', name: '急促三連嗶',   group: '電子提醒' },
+      { id: 'radar',        icon: '📡', name: '聲納脈衝',     group: '電子提醒' },
+      { id: 'sci_fi',       icon: '🚀', name: '科幻上升音',   group: '電子提醒' },
+      // 完成與警示
+      { id: 'fanfare',      icon: '🎺', name: '勝利號角',     group: '完成警示' },
+      { id: 'alarm_clock',  icon: '⏰', name: '經典鬧鐘',     group: '完成警示' },
+      { id: 'siren',        icon: '🚨', name: '柔和雙音警笛', group: '完成警示' },
+      { id: 'water_drop',   icon: '💧', name: '清澈水滴',     group: '完成警示' }
+    ];
+
+    let audioCtx = null;
+    const ruleAudioBuffers = new Map();
+    const ruleAudioRawBuffers = new Map();
+    let pendingRuleAudio = null; // { name, arrayBuffer, audioBuffer } or false when cleared
+
+    function openRuleAudioDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) { resolve(null); return; }
+        const req = window.indexedDB.open('ChronoGlowAudioDB', 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('rule_audios')) {
+            db.createObjectStore('rule_audios', { keyPath: 'ruleId' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    function arrayBufferToBase64(buffer) {
+      const bytes = new Uint8Array(buffer);
+      let binary = '';
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return btoa(binary);
+    }
+
+    function base64ToArrayBuffer(b64) {
+      const binary = atob(b64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes.buffer;
+    }
+
+    function getAudioKey(ruleId, presetId = activePresetId) {
+      return `${presetId || 'global'}__${ruleId}`;
+    }
+
+    async function saveRuleAudioToDB(ruleId, name, arrayBuffer) {
+      const key = getAudioKey(ruleId);
+      try {
+        if (arrayBuffer && arrayBuffer.byteLength <= 1500000) {
+          SafeStorage.set(`chrono_rule_audio_${key}`, {
+            name: name || '自定 MP3',
+            b64: arrayBufferToBase64(arrayBuffer)
+          });
+        }
+      } catch (e) {}
+      try {
+        const db = await openRuleAudioDB();
+        if (!db) return;
+        const tx = db.transaction('rule_audios', 'readwrite');
+        tx.objectStore('rule_audios').put({ ruleId: key, name, data: arrayBuffer });
+      } catch (e) {}
+    }
+
+    async function deleteRuleAudioFromDB(ruleId) {
+      const key = getAudioKey(ruleId);
+      try { SafeStorage.remove(`chrono_rule_audio_${key}`); } catch (e) {}
+      try {
+        const db = await openRuleAudioDB();
+        if (!db) return;
+        const tx = db.transaction('rule_audios', 'readwrite');
+        tx.objectStore('rule_audios').delete(key);
+      } catch (e) {}
+    }
+
+    async function loadAllRuleAudiosFromDB() {
+      try {
+        customRules.forEach(r => {
+          const key = getAudioKey(r.id);
+          const cached = SafeStorage.get(`chrono_rule_audio_${key}`, null) || SafeStorage.get(`chrono_rule_audio_${r.id}`, null);
+          if (cached && cached.b64) {
+            ruleAudioRawBuffers.set(key, {
+              name: cached.name || r.customAudioName || '自定 MP3',
+              data: base64ToArrayBuffer(cached.b64)
+            });
+          }
+        });
+      } catch (e) {}
+      try {
+        const db = await openRuleAudioDB();
+        if (!db) return;
+        const tx = db.transaction('rule_audios', 'readonly');
+        const req = tx.objectStore('rule_audios').getAll();
+        req.onsuccess = () => {
+          const items = req.result || [];
+          items.forEach(item => {
+            if (item && item.ruleId && item.data) {
+              ruleAudioRawBuffers.set(item.ruleId, { name: item.name || '自定 MP3', data: item.data });
+            }
+          });
+        };
+      } catch (e) {}
+    }
+
+    function getAudioContext() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function getSoundLabel(id, rule = null) {
+      if (id === 'custom') {
+        return rule && rule.customAudioName ? `🎵 ${rule.customAudioName}` : '🎵 自定 MP3';
+      }
+      if (id === 'none') return '無音效';
+      const found = SOUND_LIBRARY.find(s => s.id === id);
+      return found ? `${found.icon} ${found.name}` : id;
+    }
+
+    function renderSoundLibraryUI() {
+      // 規則編輯視窗的音效下拉選單
+      const sel = document.getElementById('ruleSoundSelect');
+      if (sel) {
+        const groups = [...new Set(SOUND_LIBRARY.map(s => s.group))];
+        let html = groups.map(g => {
+          const opts = SOUND_LIBRARY.filter(s => s.group === g)
+            .map(s => `<option value="${s.id}">${s.icon} ${s.name}</option>`)
+            .join('');
+          return `<optgroup label="── ${g} ──">${opts}</optgroup>`;
+        }).join('');
+        html += `<optgroup label="── 其他 ──">
+          <option value="custom">🎵 自定上傳 MP3</option>
+          <option value="none">🔇 無音效 (僅振動/光暈)</option>
+        </optgroup>`;
+        sel.innerHTML = html;
+      }
+    }
+
+    function playTone(ctx, dest, { type = 'sine', freq = 440, endFreq = null, start = 0, duration = 0.5, gain = 0.4 }) {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, start);
+      if (endFreq !== null) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), start + duration);
+      }
+      g.gain.setValueAtTime(0.001, start);
+      g.gain.linearRampToValueAtTime(gain, start + Math.min(0.02, duration * 0.2));
+      g.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      osc.connect(g);
+      g.connect(dest);
+      osc.start(start);
+      osc.stop(start + duration + 0.02);
+    }
+
+    function playPresetAudio(type = 'bell', fadeIn = false) {
+      try {
+        const ctx = getAudioContext();
+        const now = ctx.currentTime;
+        const master = ctx.createGain();
+        const compressor = ctx.createDynamicsCompressor();
+        compressor.threshold.setValueAtTime(-3, now);
+        compressor.knee.setValueAtTime(6, now);
+        compressor.ratio.setValueAtTime(12, now);
+        compressor.attack.setValueAtTime(0.002, now);
+        compressor.release.setValueAtTime(0.1, now);
+        master.connect(compressor);
+        compressor.connect(ctx.destination);
+
+        if (fadeIn) {
+          master.gain.setValueAtTime(0.01, now);
+          master.gain.exponentialRampToValueAtTime(3.0, now + 0.5);
+        } else {
+          master.gain.setValueAtTime(3.0, now);
+        }
+
+        switch (type) {
+          case 'bell':
+            playTone(ctx, master, { type: 'sine', freq: 880, start: now, duration: 1.6, gain: 0.45 });
+            playTone(ctx, master, { type: 'sine', freq: 1760, start: now, duration: 1.2, gain: 0.22 });
+            break;
+          case 'chime':
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+              playTone(ctx, master, { type: 'sine', freq: f, start: now + i * 0.11, duration: 1.2, gain: 0.3 });
+            });
+            break;
+          case 'crystal':
+            playTone(ctx, master, { type: 'sine', freq: 1318.5, start: now, duration: 0.45, gain: 0.35 });
+            playTone(ctx, master, { type: 'sine', freq: 1046.5, start: now + 0.22, duration: 0.9, gain: 0.35 });
+            break;
+          case 'piano':
+            [261.63, 329.63, 392.0, 493.88].forEach(f => {
+              playTone(ctx, master, { type: 'triangle', freq: f, start: now, duration: 1.5, gain: 0.22 });
+            });
+            break;
+          case 'woodblock':
+            playTone(ctx, master, { type: 'triangle', freq: 480, endFreq: 210, start: now, duration: 0.14, gain: 0.75 });
+            break;
+          case 'gong':
+            [180, 270, 360, 455].forEach((f, i) => {
+              playTone(ctx, master, { type: 'sine', freq: f, start: now, duration: 3.0, gain: 0.32 / (i * 0.4 + 1) });
+            });
+            break;
+          case 'singing_bowl':
+            // 頌缽微拍頻泛音
+            [396, 398.5, 792, 1188].forEach((f, i) => {
+              playTone(ctx, master, { type: 'sine', freq: f, start: now, duration: 2.8, gain: i < 2 ? 0.28 : 0.1 });
+            });
+            break;
+          case 'marimba':
+            [392, 493.88, 587.33].forEach((f, i) => {
+              playTone(ctx, master, { type: 'triangle', freq: f, start: now + i * 0.12, duration: 0.35, gain: 0.45 });
+            });
+            break;
+          case 'beep':
+            [0, 0.18].forEach(off => {
+              playTone(ctx, master, { type: 'square', freq: 950, start: now + off, duration: 0.11, gain: 0.22 });
+            });
+            break;
+          case 'triple_beep':
+            [0, 0.13, 0.26].forEach(off => {
+              playTone(ctx, master, { type: 'square', freq: 1200, start: now + off, duration: 0.08, gain: 0.22 });
+            });
+            break;
+          case 'radar':
+            playTone(ctx, master, { type: 'sine', freq: 1480, start: now, duration: 0.9, gain: 0.4 });
+            playTone(ctx, master, { type: 'sine', freq: 1480, start: now + 0.35, duration: 0.7, gain: 0.18 });
+            break;
+          case 'sci_fi':
+            playTone(ctx, master, { type: 'sawtooth', freq: 260, endFreq: 1040, start: now, duration: 0.45, gain: 0.18 });
+            playTone(ctx, master, { type: 'sine', freq: 1040, start: now + 0.42, duration: 0.5, gain: 0.3 });
+            break;
+          case 'fanfare':
+            [
+              { f: 523.25, t: 0, d: 0.16 },
+              { f: 659.25, t: 0.15, d: 0.16 },
+              { f: 783.99, t: 0.30, d: 0.16 },
+              { f: 1046.5, t: 0.46, d: 0.85 }
+            ].forEach(n => {
+              playTone(ctx, master, { type: 'triangle', freq: n.f, start: now + n.t, duration: n.d, gain: 0.42 });
+            });
+            break;
+          case 'alarm_clock':
+            [0, 0.1, 0.2, 0.3, 0.5, 0.6, 0.7, 0.8].forEach(off => {
+              playTone(ctx, master, { type: 'square', freq: 1400, start: now + off, duration: 0.06, gain: 0.18 });
+            });
+            break;
+          case 'siren':
+            [0, 0.45].forEach(off => {
+              playTone(ctx, master, { type: 'sine', freq: 620, endFreq: 880, start: now + off, duration: 0.22, gain: 0.35 });
+              playTone(ctx, master, { type: 'sine', freq: 880, endFreq: 620, start: now + off + 0.22, duration: 0.22, gain: 0.35 });
+            });
+            break;
+          case 'water_drop':
+            playTone(ctx, master, { type: 'sine', freq: 520, endFreq: 1380, start: now, duration: 0.14, gain: 0.55 });
+            break;
+          default:
+            playTone(ctx, master, { type: 'sine', freq: 880, start: now, duration: 1.0, gain: 0.4 });
+        }
+      } catch (err) {}
+    }
+
+    function previewPresetSound(type) {
+      playPresetAudio(type, false);
+      triggerRippleVisual();
+    }
+
+    function onRuleSoundSelectChange() {
+      const val = document.getElementById('ruleSoundSelect')?.value;
+      const box = document.getElementById('ruleCustomAudioBox');
+      if (!box) return;
+      if (val === 'custom') {
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    let activeCustomAudioSource = null;
+    const customAudioDecodePromises = new Map();
+    const lastRuleAudioTriggerMs = new Map();
+
+    function stopCustomAudioNow() {
+      if (activeCustomAudioSource) {
+        try {
+          activeCustomAudioSource.onended = null;
+          activeCustomAudioSource.stop();
+          activeCustomAudioSource.disconnect();
+        } catch (e) {}
+        activeCustomAudioSource = null;
+      }
+    }
+
+    function playAudioBufferWithFade(buffer, fadeIn = false) {
+      if (!buffer) return;
+      stopCustomAudioNow();
+      const ctx = getAudioContext();
+      const now = ctx.currentTime;
+      const master = ctx.createGain();
+      if (fadeIn) {
+        master.gain.setValueAtTime(0.01, now);
+        master.gain.exponentialRampToValueAtTime(1.0, now + 0.5);
+      } else {
+        master.gain.setValueAtTime(1.0, now);
+      }
+      master.connect(ctx.destination);
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.loop = false;
+      source.connect(master);
+      source.onended = () => {
+        if (activeCustomAudioSource === source) {
+          activeCustomAudioSource = null;
+        }
+      };
+      activeCustomAudioSource = source;
+      source.start(0);
+    }
+
+    async function decodeRuleCustomAudio(ruleId) {
+      const key = getAudioKey(ruleId);
+      if (ruleAudioBuffers.has(key)) return ruleAudioBuffers.get(key);
+      const raw = ruleAudioRawBuffers.get(key) || ruleAudioRawBuffers.get(ruleId);
+      if (!raw) return null;
+      if (customAudioDecodePromises.has(key)) {
+        return customAudioDecodePromises.get(key);
+      }
+      const ctx = getAudioContext();
+      const p = ctx.decodeAudioData(raw.data.slice(0)).then(buf => {
+        ruleAudioBuffers.set(key, buf);
+        customAudioDecodePromises.delete(key);
+        return buf;
+      }).catch(err => {
+        customAudioDecodePromises.delete(key);
+        throw err;
+      });
+      customAudioDecodePromises.set(key, p);
+      return p;
+    }
+
+    async function playRuleCustomAudio(ruleId, fadeIn = false, isPreview = false) {
+      try {
+        const key = getAudioKey(ruleId);
+        if (!isPreview) {
+          const nowMs = Date.now();
+          const lastMs = lastRuleAudioTriggerMs.get(key) || 0;
+          if (nowMs - lastMs < 800) return;
+          lastRuleAudioTriggerMs.set(key, nowMs);
+        }
+        const buffer = await decodeRuleCustomAudio(ruleId);
+        if (!buffer) {
+          if (isPreview) {
+            showToast('尚未上傳自定音效', '請先為此規則選擇 MP3 / 音訊檔', false);
+          } else {
+            playPresetAudio('beep', fadeIn);
+          }
+          return;
+        }
+        playAudioBufferWithFade(buffer, fadeIn);
+        triggerRippleVisual();
+      } catch (err) {
+        if (!isPreview) playPresetAudio('beep', fadeIn);
+      }
+    }
+
+    function previewRuleModalSound() {
+      const val = document.getElementById('ruleSoundSelect').value;
+      if (val === 'none') {
+        showToast('已選擇無音效', '此規則將僅觸發振動或呼吸燈波紋');
+      } else if (val === 'custom') {
+        if (pendingRuleAudio && pendingRuleAudio.audioBuffer) {
+          playAudioBufferWithFade(pendingRuleAudio.audioBuffer, false);
+          triggerRippleVisual();
+          return;
+        }
+        if (pendingRuleAudio === false) {
+          showToast('尚未上傳自定音效', '請先為此規則選擇 MP3 / 音訊檔', false);
+          return;
+        }
+        const editId = document.getElementById('editRuleId').value;
+        if (editId) {
+          playRuleCustomAudio(editId, false, true);
+        } else {
+          showToast('尚未上傳自定音效', '請先為此規則選擇 MP3 / 音訊檔', false);
+        }
+      } else {
+        previewPresetSound(val);
+      }
+    }
+
+    function previewRuleModalTTS() {
+      const txt = document.getElementById('ruleTtsInput').value.trim() || '這是語音播報測試';
+      speakTTS(txt, true);
+    }
+
+    async function handleRuleAudioUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async function(event) {
+        try {
+          const arrayBuffer = event.target.result;
+          const ctx = getAudioContext();
+          const audioBuffer = await ctx.decodeAudioData(arrayBuffer.slice(0));
+          pendingRuleAudio = { name: file.name, arrayBuffer, audioBuffer };
+          document.getElementById('ruleCustomAudioPreview').classList.remove('hidden');
+          document.getElementById('ruleCustomAudioName').textContent = `已載入: ${file.name}`;
+          playAudioBufferWithFade(audioBuffer, false);
+          triggerRippleVisual();
+          addLogEvent('AUDIO_CONFIG', `規則載入自定音效: ${file.name}`);
+          showToast('音效載入成功', `已為此規則設定: ${file.name}`);
+        } catch (err) {
+          showToast('音效解析失敗', '請確認為標準 MP3/WAV 格式', false);
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function clearRuleCustomAudio() {
+      pendingRuleAudio = false;
+      const inp = document.getElementById('ruleCustomAudioInput');
+      if (inp) inp.value = '';
+      document.getElementById('ruleCustomAudioPreview').classList.add('hidden');
+      document.getElementById('ruleCustomAudioName').textContent = '尚未載入音訊';
+      showToast('已清除自定音效', '儲存規則後生效');
+    }
+
+    const VIBRATE_PRESETS = {
+      preset_short:  { short: '輕觸短震',     pattern: '150' },
+      preset_double: { short: '雙擊短震',     pattern: '200, 100, 200' },
+      preset_triple: { short: '三連急促',     pattern: '150, 80, 150, 80, 300' },
+      preset_long:   { short: '單次長震',     pattern: '1000' },
+      preset_strong: { short: '強提醒長雙震', pattern: '600, 200, 600' },
+      preset_sos:    { short: 'SOS 長短震',   pattern: '150, 80, 150, 80, 150, 200, 500, 80, 500, 80, 500' }
+    };
+
+    function normalizeVibCsv(str) {
+      return String(str || '').split(',').map(s => s.trim()).filter(Boolean).join(', ');
+    }
+
+    function resolveVibrateModeForUI(mode, patternStr, allowNone = false) {
+      if (mode && (VIBRATE_PRESETS[mode] || mode === 'long_sec' || mode === 'continuous' || mode === 'custom')) {
+        return mode;
+      }
+      if (allowNone && mode === 'none') return 'none';
+      const norm = normalizeVibCsv(patternStr);
+      if (!norm) return allowNone ? 'none' : 'preset_double';
+      for (const [k, info] of Object.entries(VIBRATE_PRESETS)) {
+        if (normalizeVibCsv(info.pattern) === norm) return k;
+      }
+      return 'custom';
+    }
+
+    function resolveVibratePattern(mode, customPatternStr) {
+      if (VIBRATE_PRESETS[mode]) return VIBRATE_PRESETS[mode].pattern;
+      return String(customPatternStr || '').trim();
+    }
+
+    let vibrateEnabled = SafeStorage.get('chrono_vibrate_enabled', true);
+    let defaultVibPattern = SafeStorage.get('chrono_vibrate_pattern', '200, 100, 200');
+    let vibrateMode = resolveVibrateModeForUI(SafeStorage.get('chrono_vibrate_mode', 'preset_double'), defaultVibPattern, false);
+    let longVibrateSec = SafeStorage.get('chrono_long_vibrate_sec', 5);
+    let vibLoopInterval = null;
+    let vibAutoStopTimeout = null;
+
+    function initVibrationSettingsUI() {
+      const chk = document.getElementById('chkVibrate');
+      const box = document.getElementById('vibrateConfigBox');
+      const modeSel = document.getElementById('vibrateModeSelect');
+      const longInput = document.getElementById('longVibrateSecInput');
+      const patInput = document.getElementById('vibrationPatternInput');
+
+      if (chk) chk.checked = vibrateEnabled;
+      if (box) box.style.opacity = vibrateEnabled ? '1' : '0.45';
+      if (modeSel) modeSel.value = vibrateMode;
+      if (longInput) longInput.value = String(longVibrateSec);
+      if (patInput) {
+        patInput.value = defaultVibPattern;
+        validateVibrationInput(patInput, 'vibPatternError', 'vibPatternValid');
+      }
+      syncVibrateModeRows();
+    }
+
+    function syncVibrateModeRows() {
+      const longRow = document.getElementById('longVibrateRow');
+      const contHint = document.getElementById('continuousVibrateHint');
+      const customBox = document.getElementById('customVibratePatternBox');
+      if (longRow) longRow.classList.toggle('hidden', vibrateMode !== 'long_sec');
+      if (contHint) contHint.classList.toggle('hidden', vibrateMode !== 'continuous');
+      if (customBox) customBox.classList.toggle('hidden', vibrateMode !== 'custom');
+    }
+
+    function onVibrateModeChange() {
+      vibrateMode = document.getElementById('vibrateModeSelect')?.value || 'preset_double';
+      syncVibrateModeRows();
+      saveVibratePrefs();
+    }
+
+    function setLongVibrateSec(sec) {
+      const el = document.getElementById('longVibrateSecInput');
+      if (el) {
+        el.value = String(sec);
+        clearInputError(el, document.getElementById('longVibError'));
+      }
+      longVibrateSec = sec;
+      saveVibratePrefs();
+      showToast('已設定長時間振動', `每次提醒將持續振動 ${sec} 秒`);
+    }
+
+    function applyVibExample(patternStr) {
+      const el = document.getElementById('vibrationPatternInput');
+      if (el) {
+        el.value = patternStr;
+        validateVibrationInput(el, 'vibPatternError', 'vibPatternValid');
+      }
+      defaultVibPattern = patternStr;
+      saveVibratePrefs();
+      if (vibrateEnabled) {
+        runSingleHardwareVibrate(patternStr);
+      }
+    }
+
+    function saveVibratePrefs() {
+      SafeStorage.set('chrono_vibrate_enabled', vibrateEnabled);
+      SafeStorage.set('chrono_vibrate_mode', vibrateMode);
+      const secVal = parseInt(document.getElementById('longVibrateSecInput')?.value, 10);
+      if (!isNaN(secVal) && secVal >= 1 && secVal <= 60) {
+        longVibrateSec = secVal;
+        SafeStorage.set('chrono_long_vibrate_sec', longVibrateSec);
+      }
+      const patVal = document.getElementById('vibrationPatternInput')?.value;
+      if (patVal !== undefined) {
+        defaultVibPattern = patVal.trim();
+        SafeStorage.set('chrono_vibrate_pattern', defaultVibPattern);
+      }
+      if ((timerState === 'RUNNING' || timerState === 'OVERTIME') && typeof window.onTimerRunningStateChanged === 'function') {
+        window.onTimerRunningStateChanged(true);
+      }
+    }
+
+    function onVibrateToggleChange() {
+      const chk = document.getElementById('chkVibrate');
+      vibrateEnabled = chk ? chk.checked : true;
+      saveVibratePrefs();
+      const box = document.getElementById('vibrateConfigBox');
+      if (box) box.style.opacity = vibrateEnabled ? '1' : '0.45';
+      if (!vibrateEnabled) {
+        stopVibrationNow(true);
+        showToast('振動已停止', '所有計時與提醒皆不再觸發振動');
+      } else {
+        showToast('振動已開啟', '提醒觸發時將依設定模式振動');
+      }
+    }
+
+    let vibUiAutoHideTimeout = null;
+    let activeVibSource = null; // 'settings' | 'rule' | 'alert' | null
+
+    function calcPatternDurationMs(rawPattern) {
+      const nums = String(rawPattern || '')
+        .split(',')
+        .map(n => parseInt(n.trim(), 10))
+        .filter(n => !isNaN(n) && n > 0);
+      return nums.reduce((sum, v) => sum + v, 0);
+    }
+
+    function hideActiveVibUi() {
+      clearTimeout(vibUiAutoHideTimeout);
+      vibUiAutoHideTimeout = null;
+      activeVibSource = null;
+      document.getElementById('btnStopSettingsVibTest')?.classList.add('hidden');
+      document.getElementById('btnStopRuleVibTest')?.classList.add('hidden');
+      document.getElementById('activeVibrateBanner')?.classList.add('hidden');
+    }
+
+    function showActiveVibUi(source, durationMs = 0, bannerText = '') {
+      hideActiveVibUi();
+      activeVibSource = source;
+      if (source === 'settings') {
+        document.getElementById('btnStopSettingsVibTest')?.classList.remove('hidden');
+      } else if (source === 'rule') {
+        document.getElementById('btnStopRuleVibTest')?.classList.remove('hidden');
+      } else if (source === 'alert') {
+        const banner = document.getElementById('activeVibrateBanner');
+        const textEl = document.getElementById('activeVibrateBannerText');
+        if (textEl && bannerText) textEl.textContent = bannerText;
+        banner?.classList.remove('hidden');
+      }
+      if (durationMs > 0) {
+        vibUiAutoHideTimeout = setTimeout(() => {
+          hideActiveVibUi();
+        }, durationMs + 250);
+      }
+    }
+
+    function stopVibrationNow(silent = false) {
+      clearInterval(vibLoopInterval);
+      clearTimeout(vibAutoStopTimeout);
+      vibLoopInterval = null;
+      vibAutoStopTimeout = null;
+      hideActiveVibUi();
+      try {
+        if (window.AndroidBridge && typeof window.AndroidBridge.stopVibrate === 'function') {
+          window.AndroidBridge.stopVibrate();
+        }
+        if ('vibrate' in navigator) navigator.vibrate(0);
+      } catch (e) {}
+      if (!silent) showToast('已關閉振動', '已立即停止目前的振動');
+    }
+
+    function runSingleHardwareVibrate(rawPattern) {
+      if (window.AndroidBridge && typeof window.AndroidBridge.vibrate === 'function') {
+        try {
+          window.AndroidBridge.vibrate(String(rawPattern || ''));
+        } catch (e) {}
+      } else if ('vibrate' in navigator) {
+        try {
+          const pattern = String(rawPattern)
+            .split(',')
+            .map(n => parseInt(n.trim(), 10))
+            .filter(n => !isNaN(n) && n > 0);
+          if (pattern.length > 0) navigator.vibrate(pattern);
+        } catch (e) {}
+      }
+      const ring = document.getElementById('timerBreathingRing');
+      if (ring) {
+        ring.classList.add('translate-x-1');
+        setTimeout(() => ring.classList.remove('translate-x-1'), 80);
+      }
+    }
+
+    function triggerVibration(patternStr, modeOverride = null, longSecOverride = null, source = 'alert') {
+      if (!vibrateEnabled) return;
+      const mode = modeOverride || vibrateMode;
+      if (mode === 'none') return;
+
+      stopVibrationNow(true);
+
+      const sec = Math.max(1, Math.min(60, parseInt(longSecOverride || document.getElementById('longVibrateSecInput')?.value, 10) || longVibrateSec || 5));
+      const execMode = (mode === 'long_sec' || mode === 'continuous') ? mode : 'pattern';
+      const fallbackRaw = (patternStr !== undefined && patternStr !== null)
+        ? String(patternStr).trim()
+        : (document.getElementById('vibrationPatternInput')?.value || defaultVibPattern || '').trim();
+      const raw = VIBRATE_PRESETS[mode] ? VIBRATE_PRESETS[mode].pattern : fallbackRaw;
+      if (execMode === 'pattern' && !raw) return;
+
+      // 顯示對應的停止振動按鈕（測試時顯示測試停止鈕；實際提醒時顯示主畫面關閉振動提示條）
+      const uiDuration = execMode === 'continuous'
+        ? 0
+        : (execMode === 'long_sec' ? sec * 1000 : Math.max(800, calcPatternDurationMs(raw)));
+      const bannerMsg = execMode === 'continuous'
+        ? '📳 無限持續振動中，點擊按鈕關閉'
+        : (execMode === 'long_sec' ? `📳 長時間振動中 (${sec}秒)，點擊可提前關閉` : '📳 正在振動提醒中，點擊可立即關閉');
+      showActiveVibUi(source, uiDuration, bannerMsg);
+
+      if (window.AndroidBridge && typeof window.AndroidBridge.vibrateWithMode === 'function') {
+        try {
+          window.AndroidBridge.vibrateWithMode(execMode, sec, raw || defaultVibPattern);
+        } catch (e) {}
+        const ring = document.getElementById('timerBreathingRing');
+        if (ring) {
+          ring.classList.add('translate-x-1');
+          setTimeout(() => ring.classList.remove('translate-x-1'), 80);
+        }
+        return;
+      }
+
+      if (execMode === 'long_sec') {
+        runSingleHardwareVibrate('850, 150');
+        vibLoopInterval = setInterval(() => {
+          runSingleHardwareVibrate('850, 150');
+        }, 1000);
+        vibAutoStopTimeout = setTimeout(() => {
+          stopVibrationNow(true);
+        }, sec * 1000);
+        return;
+      }
+
+      if (execMode === 'continuous') {
+        runSingleHardwareVibrate('800, 250');
+        vibLoopInterval = setInterval(() => {
+          runSingleHardwareVibrate('800, 250');
+        }, 1050);
+        return;
+      }
+
+      // 預設或自訂節奏模式
+      runSingleHardwareVibrate(raw);
+    }
+
+    function testVibrationPattern() {
+      if (!vibrateEnabled) {
+        showToast('振動目前為停止狀態', '請先勾選上方「啟用振動提醒」再測試', false);
+        return;
+      }
+      if (vibrateMode === 'long_sec') {
+        const secEl = document.getElementById('longVibrateSecInput');
+        if (!handleNumericInput(secEl, 1, 60, 'longVibError')) {
+          showToast('秒數格式錯誤', '請輸入 1 ~ 60 秒之間的正整數', false);
+          return;
+        }
+        triggerVibration(null, 'long_sec', parseInt(secEl.value, 10), 'settings');
+        triggerRippleVisual();
+        showToast(`長時間振動測試 (${secEl.value} 秒)`, '可點擊「停止振動」中斷目前測試');
+        return;
+      }
+      if (vibrateMode === 'continuous') {
+        triggerVibration(null, 'continuous', null, 'settings');
+        triggerRippleVisual();
+        showToast('無限持續振動測試中', '請點擊「停止振動」以中斷目前測試');
+        return;
+      }
+      if (VIBRATE_PRESETS[vibrateMode]) {
+        triggerVibration(null, vibrateMode, null, 'settings');
+        triggerRippleVisual();
+        showToast('振動測試', `已播放「${VIBRATE_PRESETS[vibrateMode].short}」`);
+        return;
+      }
+      const input = document.getElementById('vibrationPatternInput');
+      if (!validateVibrationInput(input, 'vibPatternError', 'vibPatternValid')) {
+        showToast('格式錯誤', '請先依下方教學修正振動節奏格式再測試', false);
+        return;
+      }
+      if (!input.value.trim()) {
+        showToast('未設定振動節奏', '振動欄位為空，目前為不振動狀態', false);
+        return;
+      }
+      triggerVibration(input.value, 'custom', null, 'settings');
+      triggerRippleVisual();
+      showToast('自訂振動測試', '已發送自訂振動指令');
+    }
+
+    /* =====================================================================
+       修復版 TTS 語音引擎 (支援非同步語音載入、防 Chrome cancel 吞音與防 GC)
+       ===================================================================== */
+    let availableVoices = [];
+    let activeUtteranceRef = null; // 防止 Chrome GC 提前回收語音實例
+
+    function loadTTSVoices() {
+      const hint = document.getElementById('ttsStatusHint');
+      const select = document.getElementById('ttsVoiceSelect');
+      if (!('speechSynthesis' in window)) {
+        if (hint) hint.innerHTML = '<span class="text-rose-400">⚠️ 此瀏覽器不支援 Web Speech API</span>';
+        return;
+      }
+
+      availableVoices = window.speechSynthesis.getVoices() || [];
+      if (!select) return;
+
+      if (availableVoices.length === 0) {
+        if (hint) hint.innerHTML = '<span class="text-amber-400">⚠️ 尚未偵測到系統語音庫（部分內嵌預覽視窗可能停用語音，建議在一般瀏覽器開啟）</span>';
+        return;
+      }
+
+      // 將中文語音排到最前面
+      const sorted = [...availableVoices].sort((a, b) => {
+        const aZh = a.lang.toLowerCase().startsWith('zh') ? 0 : 1;
+        const bZh = b.lang.toLowerCase().startsWith('zh') ? 0 : 1;
+        return aZh - bZh;
+      });
+
+      const prevVal = select.value;
+      select.innerHTML = `<option value="">自動選擇中文語音</option>` + sorted.map(v => {
+        const label = `${v.name} (${v.lang})`;
+        return `<option value="${escapeHtml(v.name)}">${escapeHtml(label)}</option>`;
+      }).join('');
+      if (prevVal) select.value = prevVal;
+
+      const zhCount = sorted.filter(v => v.lang.toLowerCase().startsWith('zh')).length;
+      if (hint) {
+        hint.innerHTML = `<span class="text-emerald-400">✓ 已就緒：偵測到 ${availableVoices.length} 組系統語音 (含 ${zhCount} 組中文語音)</span>`;
+      }
+    }
+
+    function pickBestVoice() {
+      if (availableVoices.length === 0 && 'speechSynthesis' in window) {
+        availableVoices = window.speechSynthesis.getVoices() || [];
+      }
+      const selectedName = document.getElementById('ttsVoiceSelect')?.value;
+      if (selectedName) {
+        const exact = availableVoices.find(v => v.name === selectedName);
+        if (exact) return exact;
+      }
+      return (
+        availableVoices.find(v => v.lang.toLowerCase() === 'zh-tw') ||
+        availableVoices.find(v => v.lang.toLowerCase().startsWith('zh-hant')) ||
+        availableVoices.find(v => v.lang.toLowerCase().startsWith('zh')) ||
+        availableVoices[0] ||
+        null
+      );
+    }
+
+    function speakTTS(text, forceSpeak = false) {
+      const enabled = forceSpeak || document.getElementById('chkTTS')?.checked;
+      if (!enabled || !text) return;
+
+      if (window.AndroidBridge && typeof window.AndroidBridge.speak === 'function') {
+        try {
+          if (window.AndroidBridge.speak(text)) return;
+        } catch (e) {}
+      }
+
+      if (!('speechSynthesis' in window)) {
+        if (forceSpeak) showToast('不支援語音播報', '目前瀏覽器未提供 Web Speech API', false);
+        return;
+      }
+
+      try {
+        const synth = window.speechSynthesis;
+        if (synth.paused) synth.resume();
+
+        const doSpeak = () => {
+          const utter = new SpeechSynthesisUtterance(text);
+          const voice = pickBestVoice();
+          if (voice) {
+            utter.voice = voice;
+            utter.lang = voice.lang;
+          } else {
+            utter.lang = 'zh-TW';
+          }
+          utter.rate = 1.0;
+          utter.pitch = 1.0;
+          utter.volume = 1.0;
+
+          let started = false;
+          const watchdog = setTimeout(() => {
+            if (!started) {
+              const hint = document.getElementById('ttsStatusHint');
+              if (hint) {
+                hint.innerHTML = '<span class="text-amber-400">⚠️ 此內嵌預覽視窗未開放系統 TTS 語音播放（WebView 限制）。改用 Chrome / Edge / Safari 或 PWA 開啟即可發聲；目前自動改用提示音替代。</span>';
+              }
+              if (forceSpeak) {
+                playPresetAudio('crystal', false);
+                showToast('預覽視窗不支援系統 TTS', '內嵌預覽環境封鎖了語音引擎，請在一般瀏覽器開啟以使用語音，目前已改播水晶提示音替代', false);
+              }
+            }
+          }, 700);
+
+          utter.onstart = () => {
+            started = true;
+            clearTimeout(watchdog);
+          };
+          utter.onerror = (ev) => {
+            started = true;
+            clearTimeout(watchdog);
+            if (forceSpeak && ev.error !== 'canceled') {
+              playPresetAudio('crystal', false);
+              showToast('語音播放受阻', `瀏覽器回報：${ev.error}（已自動改播水晶提示音）`, false);
+            }
+          };
+          activeUtteranceRef = utter;
+          synth.speak(utter);
+        };
+
+        if (synth.speaking || synth.pending) {
+          synth.cancel();
+          setTimeout(doSpeak, 70);
+        } else {
+          doSpeak();
+        }
+      } catch (e) {
+        if (forceSpeak) {
+          playPresetAudio('crystal', false);
+          showToast('語音播報失敗', '此環境封鎖語音合成，已改播提示音', false);
+        }
+      }
+    }
+
+    function testTTS() {
+      loadTTSVoices();
+      if (!('speechSynthesis' in window)) {
+        playPresetAudio('crystal', false);
+        showToast('不支援語音', '此環境不支援語音合成，已改播提示音', false);
+        return;
+      }
+      speakTTS('語音播報測試成功，倒數計時器已就緒', true);
+    }
+
+    /* =====================================================================
+       6 款半透明呼吸光主題引擎 (Theme Switcher)
+       ===================================================================== */
+    const THEME_LIST = [
+      { id: 'cyber',  icon: '🌌', name: '霓虹深空', desc: '青藍科技光暈', c1: '#06b6d4', c2: '#3b82f6' },
+      { id: 'aurora', icon: '🌅', name: '暮光紫櫻', desc: '紫粉極光夢境', c1: '#a855f7', c2: '#ec4899' },
+      { id: 'forest', icon: '🌲', name: '靜謐森語', desc: '翡翠森林專注', c1: '#10b981', c2: '#14b8a6' },
+      { id: 'sunset', icon: '🔥', name: '暖陽琥珀', desc: '溫暖夕陽橘金', c1: '#f59e0b', c2: '#ea580c' },
+      { id: 'ocean',  icon: '🌊', name: '午夜深海', desc: '湛藍沉穩深海', c1: '#38bdf8', c2: '#6366f1' },
+      { id: 'frost',  icon: '❄️', name: '晨霧極光', desc: '淺色毛玻璃白', c1: '#e0f2fe', c2: '#38bdf8' }
+    ];
+
+    let currentThemeId = SafeStorage.get('chrono_theme', 'cyber');
+
+    function applyTheme(themeId, silent = false) {
+      const theme = THEME_LIST.find(t => t.id === themeId) || THEME_LIST[0];
+      currentThemeId = theme.id;
+      document.documentElement.setAttribute('data-theme', theme.id);
+      SafeStorage.set('chrono_theme', theme.id);
+      if (typeof lastVisualPhase !== 'undefined') lastVisualPhase = '';
+
+      // 同步進度環與背景光斑（常態時套用主題色）
+      if (timerState === 'IDLE' || timerState === 'PAUSED' || timerState === 'RUNNING') {
+        const progress = document.getElementById('progressCircle');
+        if (progress) progress.style.stroke = 'var(--accent-stroke)';
+        const a1 = document.getElementById('ambientGlow1');
+        const a2 = document.getElementById('ambientGlow2');
+        const a3 = document.getElementById('ambientGlow3');
+        if (a1) a1.style.background = 'var(--orb-1)';
+        if (a2) a2.style.background = 'var(--orb-2)';
+        if (a3) a3.style.background = 'var(--orb-3)';
+      }
+
+      renderThemeDropdown();
+      if (!silent) {
+        showToast(`已切換主題：${theme.icon} ${theme.name}`, theme.desc);
+      }
+    }
+
+    function renderThemeDropdown() {
+      const grid = document.getElementById('themeSettingsGrid');
+      if (!grid) return;
+      grid.innerHTML = THEME_LIST.map(t => {
+        const active = t.id === currentThemeId;
+        return `
+          <button onclick="applyTheme('${t.id}')" class="p-2.5 rounded-xl text-left flex items-center gap-2 transition ${active ? 'bg-cyan-600/25 border-2 border-cyan-400/80 shadow-md' : 'bg-slate-900/70 hover:bg-slate-800/80 border border-slate-800'}">
+            <span class="w-5 h-5 rounded-full shrink-0 shadow" style="background: linear-gradient(135deg, ${t.c1}, ${t.c2});"></span>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-semibold text-slate-200 truncate">${t.icon} ${t.name}</div>
+              <div class="text-[10px] text-slate-400 truncate">${t.desc}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function openSettingsPage() {
+      renderThemeDropdown();
+      updateWakeLockUI();
+      document.getElementById('settingsPageModal').classList.remove('hidden');
+    }
+
+    function closeSettingsPage() {
+      if (activeVibSource === 'settings') stopVibrationNow(true);
+      document.getElementById('settingsPageModal').classList.add('hidden');
+    }
+
+    /* =====================================================================
+       Core State & Data
+       ===================================================================== */
+    let timerState = 'IDLE'; // 'IDLE', 'RUNNING', 'PAUSED', 'OVERTIME', 'FINISHED'
+    let targetDurationMs = 25 * 60 * 1000;
+    let startTimestamp = null;
+    let accumulatedElapsedMs = 0;
+    let timerIntervalId = null;
+
+    let startTimeDate = null;
+    let plannedEndTimeDate = null;
+    let actualEndTimeDate = null;
+
+    let wakeLock = null;
+    let keepScreenAwakeEnabled = SafeStorage.get('chrono_wakelock_pref', false);
+    let currentLogs = [];
+    let triggeredRuleIds = new Set();
+
+    const DEFAULT_PRESETS = [
+      { id: 'p_pomodoro', name: '25m 番茄', minutes: 25, seconds: 0, tag: '番茄專注' },
+      { id: 'p_meeting', name: '15m 會議', minutes: 15, seconds: 0, tag: '會議發言' },
+      { id: 'p_rest', name: '5m 間歇', minutes: 5, seconds: 0, tag: '休息放鬆' },
+      { id: 'p_test', name: '1m 快速測', minutes: 1, seconds: 0, tag: '功能測試' }
+    ];
+
+    const DEFAULT_RULES = [
+      {
+        id: 'r_start',
+        name: '啟動提示',
+        type: 'start',
+        sound: 'bell',
+        vibrate: '150',
+        tts: '',
+        enabled: true
+      },
+      {
+        id: 'r_half',
+        name: '每 5 分鐘週期提醒',
+        type: 'interval',
+        intervalValue: 5,
+        unit: 'min',
+        startTiming: 'from_start',
+        offsetMinutes: 0,
+        sound: 'woodblock',
+        vibrate: '200, 100, 200',
+        tts: '',
+        enabled: true
+      },
+      {
+        id: 'r_finish',
+        name: '倒數歸零提示',
+        type: 'finish',
+        sound: 'gong',
+        vibrate: '300, 100, 300, 100, 500',
+        tts: '',
+        enabled: true
+      },
+      {
+        id: 'r_overtime',
+        name: '倒數結束後每 1 分鐘持續提醒',
+        type: 'overtime_interval',
+        intervalValue: 1,
+        unit: 'min',
+        sound: 'beep',
+        vibrate: '300, 200, 300',
+        tts: '',
+        enabled: true
+      }
+    ];
+
+    function cloneRules(rules) {
+      return JSON.parse(JSON.stringify(Array.isArray(rules) && rules.length > 0 ? rules : DEFAULT_RULES));
+    }
+
+    let presetsList = SafeStorage.get('chrono_custom_presets', [...DEFAULT_PRESETS]);
+    let customRules = SafeStorage.get('chrono_custom_rules', cloneRules(DEFAULT_RULES));
+    // 升級遷移：若舊版預設規則含有先前內建 TTS 文字，自動清空為空白
+    if (!SafeStorage.get('chrono_tts_cleared_v11', false)) {
+      const legacyTts = new Set(['計時開始', '倒數結束，開始累計超時', '已超時，尚未停止', '已超時，請留意時間']);
+      customRules.forEach(r => { if (legacyTts.has(r.tts)) r.tts = ''; });
+      SafeStorage.set('chrono_custom_rules', customRules);
+      SafeStorage.set('chrono_tts_cleared_v11', true);
+    }
+    // 確保每個預設樣板皆擁有獨立的提醒規則陣列
+    let presetsMigrated = false;
+    presetsList.forEach(p => {
+      if (!Array.isArray(p.rules) || p.rules.length === 0) {
+        p.rules = cloneRules(customRules);
+        presetsMigrated = true;
+      }
+    });
+    if (presetsMigrated) SafeStorage.set('chrono_custom_presets', presetsList);
+
+    function persistRulesForActivePreset() {
+      SafeStorage.set('chrono_custom_rules', customRules);
+      const activePreset = presetsList.find(p => p.id === activePresetId);
+      if (activePreset) {
+        activePreset.rules = cloneRules(customRules);
+        SafeStorage.set('chrono_custom_presets', presetsList);
+      }
+    }
+    let historyRecords = SafeStorage.get('chrono_history', []);
+
+    /* =====================================================================
+       螢幕常亮高辨識度視覺開關
+       ===================================================================== */
+    function updateWakeLockUI() {
+      const btn = document.getElementById('wakeLockBtn');
+      const dot = document.getElementById('wakeLockDot');
+      const text = document.getElementById('wakeLockText');
+      const track = document.getElementById('wakeLockTrack');
+      const thumb = document.getElementById('wakeLockThumb');
+
+      const settingsBtn = document.getElementById('settingsWakeLockBtn');
+      if (keepScreenAwakeEnabled) {
+        btn.className = 'px-3 py-1.5 rounded-xl border border-emerald-400/70 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 shadow-[0_0_15px_rgba(16,185,129,0.28)] flex items-center gap-2 transition-all duration-300';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-emerald-400/40 shadow-[0_0_8px_#34d399] animate-pulse transition-all duration-300';
+        text.textContent = '常亮：開';
+        track.className = 'w-7 h-4 rounded-full bg-emerald-500/40 border border-emerald-400/60 relative inline-flex items-center p-0.5 transition-all duration-300';
+        thumb.className = 'w-3 h-3 rounded-full bg-emerald-300 transform translate-x-3 transition-transform duration-300 shadow';
+        if (settingsBtn) {
+          settingsBtn.className = 'px-3 py-1.5 rounded-lg border border-emerald-400/70 bg-emerald-500/20 text-emerald-300 font-semibold shrink-0 transition';
+          settingsBtn.textContent = '目前：開 ✓';
+        }
+      } else {
+        btn.className = 'px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-900/80 hover:bg-slate-800 text-slate-400 flex items-center gap-2 transition-all duration-300';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-600 ring-2 ring-slate-700 transition-all duration-300';
+        text.textContent = '常亮：關';
+        track.className = 'w-7 h-4 rounded-full bg-slate-800 border border-slate-700 relative inline-flex items-center p-0.5 transition-all duration-300';
+        thumb.className = 'w-3 h-3 rounded-full bg-slate-500 transform translate-x-0 transition-transform duration-300';
+        if (settingsBtn) {
+          settingsBtn.className = 'px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800 text-slate-400 font-medium shrink-0 transition';
+          settingsBtn.textContent = '目前：關';
+        }
+      }
+    }
+
+    async function requestWakeLockIfNeeded() {
+      if (!keepScreenAwakeEnabled) return;
+      if (window.AndroidBridge && typeof window.AndroidBridge.setKeepScreenOn === 'function') {
+        try { window.AndroidBridge.setKeepScreenOn(true); } catch (e) {}
+      }
+      try {
+        if ('wakeLock' in navigator && !wakeLock) {
+          wakeLock = await navigator.wakeLock.request('screen');
+        }
+      } catch (err) {}
+    }
+
+    function releaseWakeLock() {
+      if (window.AndroidBridge && typeof window.AndroidBridge.setKeepScreenOn === 'function') {
+        try { window.AndroidBridge.setKeepScreenOn(false); } catch (e) {}
+      }
+      if (wakeLock) {
+        wakeLock.release().then(() => { wakeLock = null; }).catch(() => { wakeLock = null; });
+      }
+    }
+
+    function toggleWakeLock() {
+      keepScreenAwakeEnabled = !keepScreenAwakeEnabled;
+      SafeStorage.set('chrono_wakelock_pref', keepScreenAwakeEnabled);
+      updateWakeLockUI();
+      if (keepScreenAwakeEnabled) {
+        requestWakeLockIfNeeded();
+        showToast('螢幕常亮：已開啟', '計時期間將保持螢幕不自動熄滅');
+      } else {
+        releaseWakeLock();
+        showToast('螢幕常亮：已關閉', '螢幕將依系統設定自動休眠');
+      }
+    }
+
+    /* =====================================================================
+       下拉式預設選單與管理視窗
+       ===================================================================== */
+    let activePresetId = SafeStorage.get('chrono_active_preset_id', '');
+
+    function togglePresetDropdown() {
+      const menu = document.getElementById('presetDropdownMenu');
+      if (menu.classList.contains('hidden')) {
+        menu.classList.remove('hidden');
+        document.getElementById('presetSearchInput').value = '';
+        renderPresetDropdownItems();
+        setTimeout(() => {
+          const activeEl = document.querySelector('#presetDropdownList [data-active-preset="true"]');
+          if (activeEl) activeEl.scrollIntoView({ block: 'nearest' });
+          else document.getElementById('presetSearchInput').focus();
+        }, 50);
+      } else {
+        menu.classList.add('hidden');
+      }
+    }
+
+    function closePresetDropdown() {
+      document.getElementById('presetDropdownMenu').classList.add('hidden');
+    }
+
+    document.addEventListener('click', (e) => {
+      const wrapper = document.getElementById('presetDropdownWrapper');
+      if (wrapper && !wrapper.contains(e.target)) closePresetDropdown();
+    });
+
+    function updatePresetButtonLabel() {
+      const activePreset = presetsList.find(p => p.id === activePresetId);
+      const labelEl = document.getElementById('currentPresetLabel');
+      if (labelEl) {
+        labelEl.textContent = activePreset ? activePreset.name : `快速預設 (${presetsList.length})`;
+      }
+    }
+
+    function renderPresetDropdownItems() {
+      const query = (document.getElementById('presetSearchInput')?.value || '').trim().toLowerCase();
+      const filtered = presetsList.filter(p =>
+        p.name.toLowerCase().includes(query) ||
+        (p.tag && p.tag.toLowerCase().includes(query))
+      );
+
+      updatePresetButtonLabel();
+      document.getElementById('presetTotalHint').textContent = `共 ${presetsList.length} 組樣板`;
+
+      const container = document.getElementById('presetDropdownList');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-slate-500 text-xs italic text-center py-4">找不到符合的預設樣板</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(p => {
+        const isActive = p.id === activePresetId;
+        return `
+        <button data-active-preset="${isActive}" onclick="applyPreset(${p.minutes}, ${p.seconds}, '${escapeJs(p.tag)}', '${escapeJs(p.name)}', '${escapeJs(p.id)}'); closePresetDropdown();" class="w-full text-left px-3 py-2 rounded-xl flex items-center justify-between gap-2 transition group ${isActive ? 'bg-cyan-600/25 border border-cyan-400/60' : 'hover:bg-slate-800/90 border border-transparent'}">
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-semibold ${isActive ? 'text-cyan-300' : 'text-slate-200 group-hover:text-cyan-300'} truncate flex items-center gap-1.5">
+              ${isActive ? '<span class="text-cyan-400 font-bold">✓</span>' : ''}
+              <span class="truncate">${escapeHtml(p.name)}</span>
+            </div>
+            <div class="text-[11px] text-slate-400 truncate">${escapeHtml(p.tag)}</div>
+          </div>
+          <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-cyan-300 shrink-0">
+            ${String(p.minutes).padStart(2, '0')}:${String(p.seconds).padStart(2, '0')}
+          </span>
+        </button>
+      `;
+      }).join('');
+    }
+
+    function openPresetManagerModal() {
+      document.getElementById('presetModal').classList.remove('hidden');
+      resetPresetForm();
+      renderModalPresetsList();
+    }
+
+    function saveCurrentToPreset() {
+      const m = parseInt(document.getElementById('inputTargetMinutes')?.value, 10) || 0;
+      const s = parseInt(document.getElementById('inputTargetSeconds')?.value, 10) || 0;
+      const tag = document.getElementById('inputTimerTag')?.value.trim() || '專注工作';
+
+      if (m === 0 && s === 0) {
+        showToast('時間不可為零', '請設定至少 1 秒以上的倒數時間', false);
+        return;
+      }
+
+      const activePreset = presetsList.find(p => p.id === activePresetId);
+      if (activePreset) {
+        activePreset.minutes = m;
+        activePreset.seconds = s;
+        activePreset.tag = tag;
+        activePreset.rules = cloneRules(customRules);
+        SafeStorage.set('chrono_custom_presets', presetsList);
+        renderPresetDropdownItems();
+        showToast('💾 已存回預設', `已更新「${activePreset.name}」（${m}分${s > 0 ? s + '秒' : ''}｜${tag}）`);
+        return;
+      }
+
+      openPresetManagerModal();
+      document.getElementById('editPresetId').value = '';
+      document.getElementById('modalPresetName').value = `${m}m ${tag}`.slice(0, 12);
+      document.getElementById('modalPresetMin').value = String(m);
+      document.getElementById('modalPresetSec').value = String(s);
+      document.getElementById('modalPresetTag').value = tag;
+      document.getElementById('presetFormTitle').textContent = '💾 將目前設定另存為新預設';
+    }
+
+    function closePresetManagerModal() {
+      document.getElementById('presetModal').classList.add('hidden');
+    }
+
+    function renderModalPresetsList() {
+      const container = document.getElementById('modalPresetsList');
+      if (presetsList.length === 0) {
+        container.innerHTML = `<div class="text-slate-500 text-xs italic py-4 text-center">無預設樣板，請透過上方表單新增</div>`;
+        return;
+      }
+      container.innerHTML = presetsList.map(p => `
+        <div class="p-2.5 rounded-xl border border-slate-800 bg-slate-950/70 flex items-center justify-between gap-2 text-xs">
+          <div class="flex-1 min-w-0">
+            <div class="font-semibold text-slate-200 truncate">${escapeHtml(p.name)} <span class="text-[11px] text-cyan-400 font-mono">(${p.minutes}分${p.seconds > 0 ? p.seconds + '秒' : ''})</span></div>
+            <div class="text-[11px] text-slate-400">標籤: ${escapeHtml(p.tag)}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="applyPreset(${p.minutes}, ${p.seconds}, '${escapeJs(p.tag)}', '${escapeJs(p.name)}', '${escapeJs(p.id)}'); closePresetManagerModal();" class="px-2 py-1 rounded bg-cyan-900/40 text-cyan-300 hover:bg-cyan-800/60 font-medium text-[11px]">套用</button>
+            <button onclick="editPresetItem('${p.id}')" class="p-1 rounded text-slate-400 hover:text-white" title="編輯">✏️</button>
+            <button onclick="deletePresetItem('${p.id}')" class="p-1 rounded text-slate-500 hover:text-rose-400" title="刪除">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function savePresetItem() {
+      const minEl = document.getElementById('modalPresetMin');
+      const secEl = document.getElementById('modalPresetSec');
+      if (!handleNumericInput(minEl, 0, 999, 'presetNumError') || !handleNumericInput(secEl, 0, 59, 'presetNumError')) {
+        showToast('輸入格式錯誤', '請確認分鐘 (0~999) 與秒數 (0~59) 為有效正整數', false);
+        return;
+      }
+
+      const editId = document.getElementById('editPresetId').value;
+      const name = document.getElementById('modalPresetName').value.trim();
+      const min = parseInt(minEl.value, 10) || 0;
+      const sec = parseInt(secEl.value, 10) || 0;
+      const tag = document.getElementById('modalPresetTag').value.trim() || name;
+
+      if (!name) {
+        showToast('請填寫樣板名稱', '名稱不能為空', false);
+        return;
+      }
+      if (min === 0 && sec === 0) {
+        showInputError(secEl, document.getElementById('presetNumError'), '倒數總時長必須大於 0 秒');
+        showToast('時間錯誤', '時長不能為 0 分 0 秒', false);
+        return;
+      }
+
+      if (editId) {
+        const item = presetsList.find(x => x.id === editId);
+        if (item) { item.name = name; item.minutes = min; item.seconds = sec; item.tag = tag; }
+        showToast('樣板更新成功', `已更新預設樣板: ${name}`);
+      } else {
+        presetsList.push({ id: 'p_custom_' + Date.now(), name, minutes: min, seconds: sec, tag, rules: cloneRules(customRules) });
+        showToast('樣板儲存成功', `已建立新預設樣板: ${name}`);
+      }
+
+      SafeStorage.set('chrono_custom_presets', presetsList);
+      renderPresetDropdownItems();
+      resetPresetForm();
+      renderModalPresetsList();
+    }
+
+    function editPresetItem(id) {
+      const item = presetsList.find(x => x.id === id);
+      if (!item) return;
+      document.getElementById('editPresetId').value = item.id;
+      document.getElementById('modalPresetName').value = item.name;
+      document.getElementById('modalPresetMin').value = item.minutes;
+      document.getElementById('modalPresetSec').value = item.seconds;
+      document.getElementById('modalPresetTag').value = item.tag;
+      document.getElementById('presetFormTitle').textContent = `✏️ 編輯樣板: ${item.name}`;
+      document.getElementById('cancelEditPresetBtn').classList.remove('hidden');
+    }
+
+    function deletePresetItem(id) {
+      presetsList = presetsList.filter(x => x.id !== id);
+      SafeStorage.set('chrono_custom_presets', presetsList);
+      renderPresetDropdownItems();
+      renderModalPresetsList();
+      showToast('已刪除樣板', '該樣板已自清單中移除');
+    }
+
+    function askRestoreDefaultPresets() {
+      openConfirmModal('恢復原廠預設', '確定要恢復原廠 4 組預設樣板嗎？自訂的樣板將被覆蓋。', () => {
+        presetsList = [...DEFAULT_PRESETS];
+        SafeStorage.set('chrono_custom_presets', presetsList);
+        renderPresetDropdownItems();
+        resetPresetForm();
+        renderModalPresetsList();
+        showToast('已恢復原廠預設', '預設集已回到初始狀態');
+      });
+    }
+
+    function resetPresetForm() {
+      document.getElementById('editPresetId').value = '';
+      document.getElementById('modalPresetName').value = '';
+      document.getElementById('modalPresetMin').value = '10';
+      document.getElementById('modalPresetSec').value = '0';
+      document.getElementById('modalPresetTag').value = '';
+      clearInputError(document.getElementById('modalPresetMin'), document.getElementById('presetNumError'));
+      clearInputError(document.getElementById('modalPresetSec'), document.getElementById('presetNumError'));
+      document.getElementById('presetFormTitle').textContent = '➕ 新增計時預設樣板';
+      document.getElementById('cancelEditPresetBtn').classList.add('hidden');
+    }
+
+    /* =====================================================================
+       多組自定提醒規則（完整支援倒數結束後持續提醒 + 分/秒單位）
+       ===================================================================== */
+    function getRuleUnitMs(rule) {
+      const val = rule.intervalValue || rule.intervalMinutes || 1;
+      const unit = rule.unit || 'min';
+      return val * (unit === 'sec' ? 1000 : 60000);
+    }
+
+    function formatRuleUnitText(rule) {
+      const val = rule.intervalValue || rule.intervalMinutes || 1;
+      return `${val} ${rule.unit === 'sec' ? '秒' : '分鐘'}`;
+    }
+
+    let lastRuleNonNoneVibMode = 'preset_double';
+
+    function onRuleVibrateToggleChange() {
+      const chk = document.getElementById('chkRuleVibrate');
+      const sel = document.getElementById('ruleVibrateModeSelect');
+      if (!chk || !sel) return;
+      if (!chk.checked) {
+        if (sel.value && sel.value !== 'none') lastRuleNonNoneVibMode = sel.value;
+        sel.value = 'none';
+        if (activeVibSource === 'rule') stopVibrationNow(true);
+      } else {
+        if (sel.value === 'none') {
+          sel.value = lastRuleNonNoneVibMode || 'preset_double';
+        }
+      }
+      onRuleVibrateModeChange();
+    }
+
+    function onRuleVibrateModeChange() {
+      const sel = document.getElementById('ruleVibrateModeSelect');
+      const chk = document.getElementById('chkRuleVibrate');
+      const mode = sel?.value || 'preset_double';
+      const isOff = mode === 'none';
+
+      if (!isOff) lastRuleNonNoneVibMode = mode;
+      if (chk) chk.checked = !isOff;
+
+      document.getElementById('ruleVibDisabledHint')?.classList.toggle('hidden', !isOff);
+      document.getElementById('ruleVibConfigBody')?.classList.toggle('hidden', isOff);
+      document.getElementById('ruleVibTestActions')?.classList.toggle('hidden', isOff);
+      document.getElementById('ruleLongVibrateRow')?.classList.toggle('hidden', mode !== 'long_sec');
+      document.getElementById('ruleContinuousVibrateHint')?.classList.toggle('hidden', mode !== 'continuous');
+      document.getElementById('rulePatternVibrateBox')?.classList.toggle('hidden', mode !== 'custom');
+    }
+
+    function setRuleLongVibrateSec(sec) {
+      const el = document.getElementById('ruleLongVibrateSecInput');
+      if (el) {
+        el.value = String(sec);
+        clearInputError(el, document.getElementById('ruleLongVibError'));
+      }
+      showToast('已設定規則長震時間', `觸發時將持續振動 ${sec} 秒`);
+    }
+
+    function applyRuleVibExample(patternStr) {
+      const el = document.getElementById('ruleVibrateInput');
+      if (el) {
+        el.value = patternStr;
+        validateVibrationInput(el, 'ruleVibError', 'ruleVibValid');
+      }
+      if (vibrateEnabled) {
+        runSingleHardwareVibrate(patternStr);
+      }
+    }
+
+    function testRuleModalVibration() {
+      if (!vibrateEnabled) {
+        showToast('全域振動已關閉', '請先於「⚙️ 設定 → 振動控制」開啟振動總開關', false);
+        return;
+      }
+      const mode = document.getElementById('ruleVibrateModeSelect')?.value || 'preset_double';
+      if (mode === 'none') {
+        showToast('已設為不振動', '此規則設定為不振動', false);
+        return;
+      }
+      if (mode === 'long_sec') {
+        const secEl = document.getElementById('ruleLongVibrateSecInput');
+        if (!handleNumericInput(secEl, 1, 60, 'ruleLongVibError')) {
+          showToast('秒數格式錯誤', '請輸入 1 ~ 60 秒之間的正整數', false);
+          return;
+        }
+        triggerVibration(null, 'long_sec', parseInt(secEl.value, 10), 'rule');
+        triggerRippleVisual();
+        showToast(`測試規則長震 (${secEl.value} 秒)`, '可點擊「停止振動」中斷目前測試');
+        return;
+      }
+      if (mode === 'continuous') {
+        triggerVibration(null, 'continuous', null, 'rule');
+        triggerRippleVisual();
+        showToast('測試無限持續振動中', '請點擊「停止振動」以中斷目前測試');
+        return;
+      }
+      if (VIBRATE_PRESETS[mode]) {
+        triggerVibration(null, mode, null, 'rule');
+        triggerRippleVisual();
+        showToast('規則振動測試', `已播放「${VIBRATE_PRESETS[mode].short}」`);
+        return;
+      }
+      const input = document.getElementById('ruleVibrateInput');
+      if (!validateVibrationInput(input, 'ruleVibError', 'ruleVibValid')) {
+        showToast('振動格式錯誤', '請先依下方教學修正格式再測試', false);
+        return;
+      }
+      if (!input.value.trim()) {
+        showToast('未設定振動節奏', '欄位留空代表不振動', false);
+        return;
+      }
+      triggerVibration(input.value, 'custom', null, 'rule');
+      triggerRippleVisual();
+      showToast('規則自訂振動測試', '已發送自訂振動指令');
+    }
+
+    function openRuleEditorModal(editId = null) {
+      const modal = document.getElementById('ruleEditorModal');
+      document.getElementById('editRuleId').value = editId || '';
+      pendingRuleAudio = null;
+      const customInp = document.getElementById('ruleCustomAudioInput');
+      if (customInp) customInp.value = '';
+      clearInputError(document.getElementById('ruleIntervalInput'), document.getElementById('ruleNumError'));
+      clearInputError(document.getElementById('ruleOffsetInput'), document.getElementById('ruleNumError'));
+      clearInputError(document.getElementById('ruleVibrateInput'), document.getElementById('ruleVibError'));
+      clearInputError(document.getElementById('ruleLongVibrateSecInput'), document.getElementById('ruleLongVibError'));
+
+      const previewEl = document.getElementById('ruleCustomAudioPreview');
+      const nameEl = document.getElementById('ruleCustomAudioName');
+
+      if (editId) {
+        const r = customRules.find(x => x.id === editId);
+        if (!r) return;
+        document.getElementById('ruleModalTitle').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span><span>編輯提醒規則</span>`;
+        document.getElementById('ruleNameInput').value = r.name || '';
+        document.getElementById('ruleTypeSelect').value = r.type || 'overtime_interval';
+        document.getElementById('ruleIntervalInput').value = String(r.intervalValue || r.intervalMinutes || 1);
+        document.getElementById('ruleUnitSelect').value = r.unit || 'min';
+        document.getElementById('ruleStartTimingSelect').value = r.startTiming || 'from_start';
+        document.getElementById('ruleOffsetInput').value = String(r.offsetMinutes || 5);
+        document.getElementById('ruleSoundSelect').value = r.sound || 'beep';
+
+        const audioKey = getAudioKey(editId);
+        const hasAudio = ruleAudioBuffers.has(audioKey) || ruleAudioRawBuffers.has(audioKey) || ruleAudioBuffers.has(editId) || ruleAudioRawBuffers.has(editId);
+        if (hasAudio && previewEl && nameEl) {
+          previewEl.classList.remove('hidden');
+          nameEl.textContent = `已載入: ${r.customAudioName || ruleAudioRawBuffers.get(audioKey)?.name || '自定 MP3'}`;
+        } else if (previewEl && nameEl) {
+          previewEl.classList.add('hidden');
+          nameEl.textContent = '尚未載入音訊';
+        }
+
+        const rVibMode = resolveVibrateModeForUI(r.vibrateMode, r.vibrate, true);
+        document.getElementById('ruleVibrateModeSelect').value = rVibMode;
+        document.getElementById('ruleLongVibrateSecInput').value = String(r.longVibrateSec || 5);
+        document.getElementById('ruleVibrateInput').value = r.vibrate || (VIBRATE_PRESETS[rVibMode]?.pattern || '200, 100, 200');
+        document.getElementById('ruleTtsInput').value = r.tts || '';
+      } else {
+        document.getElementById('ruleModalTitle').innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span><span>新增自定提醒規則</span>`;
+        document.getElementById('ruleNameInput').value = '';
+        document.getElementById('ruleTypeSelect').value = 'overtime_interval';
+        document.getElementById('ruleIntervalInput').value = '1';
+        document.getElementById('ruleUnitSelect').value = 'min';
+        document.getElementById('ruleStartTimingSelect').value = 'from_start';
+        document.getElementById('ruleOffsetInput').value = '5';
+        document.getElementById('ruleSoundSelect').value = 'beep';
+        if (previewEl && nameEl) {
+          previewEl.classList.add('hidden');
+          nameEl.textContent = '尚未載入音訊';
+        }
+        document.getElementById('ruleVibrateModeSelect').value = 'preset_double';
+        document.getElementById('ruleLongVibrateSecInput').value = '5';
+        document.getElementById('ruleVibrateInput').value = '200, 100, 200';
+        document.getElementById('ruleTtsInput').value = '';
+      }
+
+      validateVibrationInput(document.getElementById('ruleVibrateInput'), 'ruleVibError', 'ruleVibValid');
+      onRuleSoundSelectChange();
+      onRuleVibrateModeChange();
+      onRuleTypeChange();
+      modal.classList.remove('hidden');
+    }
+
+    function closeRuleEditorModal() {
+      if (activeVibSource === 'rule') stopVibrationNow(true);
+      document.getElementById('ruleEditorModal').classList.add('hidden');
+    }
+
+    function onRuleTypeChange() {
+      const type = document.getElementById('ruleTypeSelect').value;
+      const timingBlock = document.getElementById('ruleTimingBlock');
+      const intervalLabel = document.getElementById('ruleIntervalLabel');
+      const startTimingRow = document.getElementById('ruleStartTimingRow');
+      const offsetRow = document.getElementById('ruleOffsetRow');
+
+      if (type === 'start' || type === 'finish') {
+        timingBlock.classList.add('hidden');
+      } else if (type === 'interval') {
+        timingBlock.classList.remove('hidden');
+        intervalLabel.textContent = '倒數中每間隔多久播放一次 (1~999)';
+        startTimingRow.classList.remove('hidden');
+        onRuleStartTimingChange();
+      } else if (type === 'milestone') {
+        timingBlock.classList.remove('hidden');
+        intervalLabel.textContent = '倒數剩餘多久時觸發 (單次)';
+        startTimingRow.classList.add('hidden');
+        offsetRow.classList.add('hidden');
+      } else if (type === 'overtime_interval') {
+        timingBlock.classList.remove('hidden');
+        intervalLabel.textContent = '倒數結束後 (未停止前) 每間隔多久提醒一次';
+        startTimingRow.classList.add('hidden');
+        offsetRow.classList.add('hidden');
+      } else if (type === 'overtime_milestone') {
+        timingBlock.classList.remove('hidden');
+        intervalLabel.textContent = '倒數結束後，再持續多久觸發提醒 (單次)';
+        startTimingRow.classList.add('hidden');
+        offsetRow.classList.add('hidden');
+      }
+    }
+
+    function onRuleStartTimingChange() {
+      const timing = document.getElementById('ruleStartTimingSelect').value;
+      const offsetRow = document.getElementById('ruleOffsetRow');
+      const offsetLabel = document.getElementById('ruleOffsetLabel');
+      if (timing === 'from_start') {
+        offsetRow.classList.add('hidden');
+      } else if (timing === 'after_n_min') {
+        offsetRow.classList.remove('hidden');
+        offsetLabel.textContent = '開始幾分鐘後才開始循環 (1~999)';
+      } else if (timing === 'last_n_min') {
+        offsetRow.classList.remove('hidden');
+        offsetLabel.textContent = '倒數剩餘幾分鐘內才開始循環 (1~999)';
+      }
+    }
+
+    function saveRuleFromModal() {
+      const editId = document.getElementById('editRuleId').value;
+      const type = document.getElementById('ruleTypeSelect').value;
+      const intervalEl = document.getElementById('ruleIntervalInput');
+      const offsetEl = document.getElementById('ruleOffsetInput');
+      const vibEl = document.getElementById('ruleVibrateInput');
+      const unit = document.getElementById('ruleUnitSelect').value;
+
+      if (type !== 'start' && type !== 'finish') {
+        if (!handleNumericInput(intervalEl, 1, 999, 'ruleNumError')) {
+          showToast('數字欄位錯誤', '請輸入 1 ~ 999 之間的正整數', false);
+          return;
+        }
+      }
+
+      const startTiming = document.getElementById('ruleStartTimingSelect').value;
+      if (type === 'interval' && startTiming !== 'from_start') {
+        if (!handleNumericInput(offsetEl, 1, 999, 'ruleNumError')) {
+          showToast('偏移時間錯誤', '請輸入 1 ~ 999 之間的正整數分鐘', false);
+          return;
+        }
+      }
+
+      const isRuleVibOn = document.getElementById('chkRuleVibrate')?.checked !== false;
+      const rVibMode = isRuleVibOn
+        ? (document.getElementById('ruleVibrateModeSelect')?.value || 'preset_double')
+        : 'none';
+      const rLongSecEl = document.getElementById('ruleLongVibrateSecInput');
+      if (rVibMode === 'long_sec') {
+        if (!handleNumericInput(rLongSecEl, 1, 60, 'ruleLongVibError')) {
+          showToast('長震秒數錯誤', '請輸入 1 ~ 60 秒之間的正整數', false);
+          return;
+        }
+      }
+      if (rVibMode === 'custom' && !validateVibrationInput(vibEl, 'ruleVibError', 'ruleVibValid')) {
+        showToast('振動格式錯誤', '請輸入以逗號分隔的正整數毫秒', false);
+        return;
+      }
+
+      const intervalVal = parseInt(intervalEl.value, 10) || 1;
+      const offsetMin = parseInt(offsetEl.value, 10) || 0;
+      const unitLabel = unit === 'sec' ? '秒' : '分鐘';
+      let name = document.getElementById('ruleNameInput').value.trim();
+
+      if (!name) {
+        if (type === 'interval') {
+          const suffix = startTiming === 'after_n_min' ? ` (${offsetMin}分後)` : (startTiming === 'last_n_min' ? ` (剩${offsetMin}分內)` : '');
+          name = `倒數每 ${intervalVal}${unitLabel}提醒${suffix}`;
+        } else if (type === 'milestone') {
+          name = `倒數剩餘 ${intervalVal}${unitLabel}提醒`;
+        } else if (type === 'overtime_interval') {
+          name = `結束後每 ${intervalVal}${unitLabel}持續提醒`;
+        } else if (type === 'overtime_milestone') {
+          name = `結束後持續 ${intervalVal}${unitLabel}提醒`;
+        } else if (type === 'start') {
+          name = '啟動提示';
+        } else {
+          name = '倒數歸零提示';
+        }
+      }
+
+      const resolvedVibStr = rVibMode === 'none'
+        ? ''
+        : (VIBRATE_PRESETS[rVibMode] ? VIBRATE_PRESETS[rVibMode].pattern : vibEl.value.trim());
+
+      const finalRuleId = editId || ('r_custom_' + Date.now());
+      const audioKey = getAudioKey(finalRuleId);
+      const selectedSound = document.getElementById('ruleSoundSelect').value;
+      const existingRule = editId ? customRules.find(r => r.id === editId) : null;
+
+      let customAudioName = existingRule ? (existingRule.customAudioName || '') : '';
+      if (pendingRuleAudio && pendingRuleAudio.audioBuffer) {
+        ruleAudioBuffers.set(audioKey, pendingRuleAudio.audioBuffer);
+        ruleAudioRawBuffers.set(audioKey, { name: pendingRuleAudio.name, data: pendingRuleAudio.arrayBuffer });
+        saveRuleAudioToDB(finalRuleId, pendingRuleAudio.name, pendingRuleAudio.arrayBuffer);
+        customAudioName = pendingRuleAudio.name;
+      } else if (pendingRuleAudio === false) {
+        ruleAudioBuffers.delete(audioKey);
+        ruleAudioRawBuffers.delete(audioKey);
+        deleteRuleAudioFromDB(finalRuleId);
+        customAudioName = '';
+      }
+
+      const rulePayload = {
+        id: finalRuleId,
+        name,
+        type,
+        intervalValue: intervalVal,
+        unit,
+        startTiming: type === 'interval' ? startTiming : 'from_start',
+        offsetMinutes: (type === 'interval' && startTiming !== 'from_start') ? offsetMin : 0,
+        sound: selectedSound,
+        customAudioName: selectedSound === 'custom' ? customAudioName : '',
+        vibrateMode: rVibMode,
+        longVibrateSec: parseInt(rLongSecEl?.value, 10) || 5,
+        vibrate: resolvedVibStr,
+        tts: document.getElementById('ruleTtsInput').value.trim(),
+        enabled: true
+      };
+
+      pendingRuleAudio = null;
+
+      if (editId) {
+        const idx = customRules.findIndex(r => r.id === editId);
+        if (idx !== -1) {
+          rulePayload.enabled = customRules[idx].enabled;
+          customRules[idx] = rulePayload;
+        }
+        showToast('規則已更新', `已儲存修改：${name}`);
+      } else {
+        customRules.push(rulePayload);
+        showToast('規則已新增', `已加入提醒規則：${name}`);
+      }
+
+      persistRulesForActivePreset();
+      renderRulesList();
+      if ((timerState === 'RUNNING' || timerState === 'OVERTIME') && typeof window.onTimerRunningStateChanged === 'function') {
+        window.onTimerRunningStateChanged(true);
+      }
+      closeRuleEditorModal();
+    }
+
+    function describeRule(rule) {
+      const unitText = formatRuleUnitText(rule);
+      if (rule.type === 'start') return '啟動時';
+      if (rule.type === 'finish') return '倒數歸零時';
+      if (rule.type === 'milestone') return `剩餘 ${unitText}時 (單次)`;
+      if (rule.type === 'overtime_interval') return `結束後未停止前，每 ${unitText}持續提醒`;
+      if (rule.type === 'overtime_milestone') return `結束後再持續 ${unitText}時提醒 (單次)`;
+      if (rule.type === 'interval') {
+        if (rule.startTiming === 'after_n_min') return `開始 ${rule.offsetMinutes} 分後，每 ${unitText}`;
+        if (rule.startTiming === 'last_n_min') return `剩餘 ${rule.offsetMinutes} 分內，每 ${unitText}`;
+        return `從頭開始，每 ${unitText}`;
+      }
+      return '';
+    }
+
+    function describeRuleVibration(rule) {
+      const mode = resolveVibrateModeForUI(rule.vibrateMode, rule.vibrate, true);
+      if (mode === 'none') return '關閉';
+      if (mode === 'long_sec') return `長震 ${rule.longVibrateSec || 5}秒`;
+      if (mode === 'continuous') return '無限持續';
+      if (VIBRATE_PRESETS[mode]) return VIBRATE_PRESETS[mode].short;
+      return rule.vibrate ? `自訂 (${rule.vibrate})` : '關閉';
+    }
+
+    function isCoreProtectedRule(id) {
+      return id === 'r_start' || id === 'r_finish';
+    }
+
+    function ensureAndSortCoreRules() {
+      let changed = false;
+      ['r_start', 'r_finish'].forEach(coreId => {
+        if (!customRules.some(r => r.id === coreId)) {
+          const def = DEFAULT_RULES.find(r => r.id === coreId);
+          if (def) {
+            customRules.unshift({ ...def });
+            changed = true;
+          }
+        }
+      });
+
+      const orderRank = (r) => {
+        if (r.id === 'r_start') return 0;
+        if (r.id === 'r_finish') return 1;
+        return 2;
+      };
+      customRules.sort((a, b) => orderRank(a) - orderRank(b));
+      if (changed) SafeStorage.set('chrono_custom_rules', customRules);
+    }
+
+    function renderRulesList() {
+      ensureAndSortCoreRules();
+      const container = document.getElementById('rulesList');
+      if (customRules.length === 0) {
+        container.innerHTML = `<div class="text-slate-500 text-xs italic text-center py-6">尚無提醒規則，請點擊右上角「新增規則」</div>`;
+        return;
+      }
+      container.innerHTML = customRules.map(rule => {
+        const isCore = isCoreProtectedRule(rule.id);
+        const isStartRule = rule.id === 'r_start' || rule.type === 'start';
+        const isFinishRule = rule.id === 'r_finish' || rule.type === 'finish';
+        const isPostEnd = rule.type === 'overtime_interval' || rule.type === 'overtime_milestone';
+
+        let cardCls = 'border-slate-800/80 bg-slate-900/60';
+        let titleCls = 'text-slate-200';
+        let badgeHtml = '';
+
+        if (isStartRule) {
+          cardCls = 'border-emerald-500/40 border-l-4 border-l-emerald-400 bg-emerald-950/30';
+          titleCls = 'text-emerald-300';
+          badgeHtml = '<span class="px-1.5 py-0.2 rounded text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0">▶ 啟動</span>';
+        } else if (isFinishRule) {
+          cardCls = 'border-amber-500/45 border-l-4 border-l-amber-400 bg-amber-950/30';
+          titleCls = 'text-amber-300';
+          badgeHtml = '<span class="px-1.5 py-0.2 rounded text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0">🔔 歸零</span>';
+        } else if (isPostEnd) {
+          cardCls = 'border-rose-900/50 border-l-4 border-l-rose-400 bg-rose-950/20';
+          titleCls = 'text-rose-200';
+          badgeHtml = '<span class="px-1.5 py-0.2 rounded text-[10px] bg-rose-500/20 text-rose-300 border border-rose-500/30 shrink-0">結束後</span>';
+        }
+
+        return `
+        <div class="p-3 rounded-xl border ${cardCls} flex items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <input type="checkbox" ${rule.enabled ? 'checked' : ''} onchange="toggleRuleEnabled('${rule.id}')" class="rounded bg-slate-900 border-slate-700 text-cyan-500 focus:ring-0 shrink-0" />
+            <div class="min-w-0">
+              <div class="font-semibold ${titleCls} truncate flex items-center gap-1.5">
+                <span class="truncate">${escapeHtml(rule.name)}</span>
+                ${badgeHtml}
+              </div>
+              <div class="text-[11px] text-slate-400 truncate">
+                ${escapeHtml(describeRule(rule))} • ${escapeHtml(getSoundLabel(rule.sound, rule))} • 振動: ${escapeHtml(describeRuleVibration(rule))}
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="openRuleEditorModal('${rule.id}')" class="text-slate-400 hover:text-cyan-300 p-1" title="編輯規則">✏️</button>
+            ${isCore ? '' : `<button onclick="deleteRule('${rule.id}')" class="text-slate-500 hover:text-rose-400 p-1" title="刪除規則">✕</button>`}
+          </div>
+        </div>
+      `;
+      }).join('');
+    }
+
+    function toggleRuleEnabled(id) {
+      const rule = customRules.find(r => r.id === id);
+      if (rule) {
+        rule.enabled = !rule.enabled;
+        persistRulesForActivePreset();
+        renderRulesList();
+        if ((timerState === 'RUNNING' || timerState === 'OVERTIME') && typeof window.onTimerRunningStateChanged === 'function') {
+          window.onTimerRunningStateChanged(true);
+        }
+      }
+    }
+
+    function deleteRule(id) {
+      if (isCoreProtectedRule(id)) {
+        showToast('無法刪除', '「啟動提示」與「倒數歸零提示」為核心規則，僅可編輯或關閉勾選', false);
+        return;
+      }
+      const audioKey = getAudioKey(id);
+      ruleAudioBuffers.delete(audioKey);
+      ruleAudioRawBuffers.delete(audioKey);
+      deleteRuleAudioFromDB(id);
+      customRules = customRules.filter(r => r.id !== id);
+      persistRulesForActivePreset();
+      renderRulesList();
+      if ((timerState === 'RUNNING' || timerState === 'OVERTIME') && typeof window.onTimerRunningStateChanged === 'function') {
+        window.onTimerRunningStateChanged(true);
+      }
+      showToast('已刪除規則', '該提醒規則已移除');
+    }
+
+    /* =====================================================================
+       Timer Display & Tick Engine
+       ===================================================================== */
+    function formatTime(ms) {
+      const isNeg = ms < 0;
+      const totalSec = Math.floor(Math.abs(ms) / 1000);
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      const str = h > 0
+        ? `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+        : `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      return (isNeg ? '+' : '') + str;
+    }
+
+    function formatClock(date) {
+      if (!date) return '--:--:--';
+      return date.toTimeString().split(' ')[0];
+    }
+
+    function setCompactStatus(dotClass, labelText, labelClass, valueText = '') {
+      document.getElementById('statusDot').className = `w-2 h-2 rounded-full ${dotClass}`;
+      const lbl = document.getElementById('statusLabel');
+      lbl.textContent = labelText;
+      lbl.className = `text-[11px] font-sans font-medium ${labelClass}`;
+      const val = document.getElementById('displayStatusText');
+      if (valueText) {
+        val.textContent = valueText;
+        val.classList.remove('hidden');
+      } else {
+        val.textContent = '';
+        val.classList.add('hidden');
+      }
+    }
+
+    let lastVisualPhase = '';
+    let lastRenderedSecondKey = '';
+
+    function updateBreathingVisual(remainingMs, isOvertime, isFinished = false) {
+      let phase = 'normal';
+      if (isFinished) {
+        phase = 'finished';
+      } else if (isOvertime) {
+        phase = 'overtime';
+      } else if (remainingMs <= 10000 && remainingMs > 0) {
+        phase = 'sprint';
+      } else if (remainingMs <= 60000 && remainingMs > 10000) {
+        phase = 'milestone';
+      }
+      if (phase === lastVisualPhase) return;
+      lastVisualPhase = phase;
+
+      const ring = document.getElementById('timerBreathingRing');
+      const zenRing = document.getElementById('zenGlowRing');
+      const progress = document.getElementById('progressCircle');
+      const ambient1 = document.getElementById('ambientGlow1');
+      const ambient2 = document.getElementById('ambientGlow2');
+
+      const allGlows = ['glow-normal', 'glow-milestone', 'glow-sprint', 'glow-overtime', 'glow-finished'];
+      const setGlow = (className) => {
+        allGlows.forEach(c => { ring.classList.remove(c); zenRing.classList.remove(c); });
+        ring.classList.add(className);
+        zenRing.classList.add(className);
+      };
+
+      if (phase === 'finished') {
+        setGlow('glow-finished');
+        progress.style.stroke = '#34d399';
+        ambient1.style.background = 'rgba(16, 185, 129, 0.25)';
+        ambient2.style.background = 'rgba(20, 184, 166, 0.20)';
+      } else if (phase === 'overtime') {
+        setGlow('glow-overtime');
+        progress.style.stroke = '#ef4444';
+        ambient1.style.background = 'rgba(220, 38, 38, 0.30)';
+        ambient2.style.background = 'rgba(244, 63, 94, 0.25)';
+      } else if (phase === 'sprint') {
+        setGlow('glow-sprint');
+        progress.style.stroke = '#f43f5e';
+        ambient1.style.background = 'rgba(244, 63, 94, 0.30)';
+        ambient2.style.background = 'var(--orb-2)';
+      } else if (phase === 'milestone') {
+        setGlow('glow-milestone');
+        progress.style.stroke = '#fbbf24';
+        ambient1.style.background = 'rgba(245, 158, 11, 0.26)';
+        ambient2.style.background = 'var(--orb-2)';
+      } else {
+        setGlow('glow-normal');
+        progress.style.stroke = 'var(--accent-stroke)';
+        ambient1.style.background = 'var(--orb-1)';
+        ambient2.style.background = 'var(--orb-2)';
+      }
+    }
+
+    function triggerRippleVisual() {
+      const ring = document.getElementById('timerBreathingRing');
+      ring.classList.add('ripple-active');
+      setTimeout(() => ring.classList.remove('ripple-active'), 650);
+    }
+
+    function timerTick() {
+      if (timerState !== 'RUNNING' && timerState !== 'OVERTIME') return;
+
+      const currentNow = Date.now();
+      const currentElapsedMs = accumulatedElapsedMs + (currentNow - startTimestamp);
+      const remainingMs = targetDurationMs - currentElapsedMs;
+
+      const circleCircumference = 276.46;
+      const ratio = timerState === 'OVERTIME' ? 1 : Math.max(0, Math.min(1, currentElapsedMs / targetDurationMs));
+      document.getElementById('progressCircle').style.strokeDashoffset = circleCircumference * (1 - ratio);
+
+      if (remainingMs <= 0 && timerState === 'RUNNING') {
+        timerState = 'OVERTIME';
+        lastRenderedSecondKey = '';
+        setCompactStatus('bg-rose-500 animate-pulse', '超時中', 'text-rose-400');
+        document.getElementById('timerTagBadge').className = 'px-3 py-0.5 mb-2 rounded-full text-xs font-medium bg-rose-950/90 border border-rose-700 text-rose-300';
+        document.getElementById('timerTagBadge').textContent = '超時累計';
+        addLogEvent('COUNTDOWN_FINISH', `目標倒數時間 (${formatTime(targetDurationMs)}) 到達，無縫進入超時累計`);
+        fireRuleType('finish');
+      }
+
+      if (timerState === 'OVERTIME') {
+        const overtimeMs = currentElapsedMs - targetDurationMs;
+        const secKey = 'OT_' + Math.floor(overtimeMs / 1000);
+        if (secKey !== lastRenderedSecondKey) {
+          lastRenderedSecondKey = secKey;
+          const formatted = `+${formatTime(overtimeMs)}`;
+          const timerEl = document.getElementById('timerDisplay');
+          const zenEl = document.getElementById('zenTimeDisplay');
+          timerEl.textContent = formatted;
+          timerEl.classList.add('text-rose-400');
+          zenEl.textContent = formatted;
+          zenEl.classList.add('text-rose-400');
+          document.getElementById('overtimeNotice').innerHTML = `<span class="text-rose-400 font-semibold">超時: ${formatTime(overtimeMs)}</span> | 總計: ${formatTime(currentElapsedMs)}`;
+        }
+        updateBreathingVisual(0, true);
+        checkOvertimeRules(overtimeMs);
+      } else {
+        const secKey = 'RUN_' + Math.floor(Math.max(0, remainingMs) / 1000);
+        if (secKey !== lastRenderedSecondKey) {
+          lastRenderedSecondKey = secKey;
+          const formatted = formatTime(remainingMs);
+          const timerEl = document.getElementById('timerDisplay');
+          const zenEl = document.getElementById('zenTimeDisplay');
+          timerEl.textContent = formatted;
+          timerEl.classList.remove('text-rose-400');
+          zenEl.textContent = formatted;
+          zenEl.classList.remove('text-rose-400');
+          document.getElementById('overtimeNotice').textContent = `目標: ${formatTime(targetDurationMs)} | 已過: ${formatTime(currentElapsedMs)}`;
+        }
+        updateBreathingVisual(remainingMs, false);
+        checkIntervalAndMilestoneRules(currentElapsedMs, remainingMs);
+      }
+    }
+
+    function executeAlertRule(rule, reasonDesc) {
+      triggerRippleVisual();
+      if (rule.type !== 'interval' && rule.type !== 'overtime_interval') {
+        addLogEvent('ALERT_TRIGGERED', `[${rule.name}] 觸發提醒 (${reasonDesc})`);
+      }
+
+      if (rule.sound === 'custom') {
+        playRuleCustomAudio(rule.id, document.getElementById('chkFadeIn').checked, false);
+      } else if (rule.sound && rule.sound !== 'none') {
+        playPresetAudio(rule.sound, document.getElementById('chkFadeIn').checked);
+      }
+
+      const rVibMode = rule.vibrateMode || (rule.vibrate ? 'pattern' : 'none');
+      if (rVibMode !== 'none') {
+        triggerVibration(rule.vibrate, rVibMode, rule.longVibrateSec);
+      }
+      if (rule.tts) speakTTS(rule.tts);
+    }
+
+    function fireRuleType(type) {
+      customRules.filter(r => r.enabled && r.type === type).forEach(rule => {
+        executeAlertRule(rule, type === 'start' ? '啟動計時' : '倒數歸零');
+      });
+    }
+
+    function checkIntervalAndMilestoneRules(currentElapsedMs, remainingMs) {
+      customRules.filter(r => r.enabled && r.type === 'interval').forEach(rule => {
+        const intervalMs = getRuleUnitMs(rule);
+        const offsetMs = (rule.offsetMinutes || 0) * 60 * 1000;
+        const timing = rule.startTiming || 'from_start';
+
+        if (timing === 'from_start') {
+          const cycle = Math.floor(currentElapsedMs / intervalMs);
+          const key = `${rule.id}_cycle_${cycle}`;
+          if (cycle > 0 && !triggeredRuleIds.has(key)) {
+            triggeredRuleIds.add(key);
+            executeAlertRule(rule, `已執行 ${formatTime(currentElapsedMs)}`);
+          }
+        } else if (timing === 'after_n_min') {
+          if (currentElapsedMs >= offsetMs) {
+            const sinceOffset = currentElapsedMs - offsetMs;
+            const cycle = Math.floor(sinceOffset / intervalMs);
+            const key = `${rule.id}_after_${cycle}`;
+            if (!triggeredRuleIds.has(key)) {
+              triggeredRuleIds.add(key);
+              executeAlertRule(rule, `開始 ${rule.offsetMinutes} 分後第 ${cycle + 1} 次提醒`);
+            }
+          }
+        } else if (timing === 'last_n_min') {
+          if (remainingMs <= offsetMs && remainingMs > 0) {
+            const elapsedInWindow = offsetMs - remainingMs;
+            const cycle = Math.floor(elapsedInWindow / intervalMs);
+            const key = `${rule.id}_last_${cycle}`;
+            if (!triggeredRuleIds.has(key)) {
+              triggeredRuleIds.add(key);
+              executeAlertRule(rule, `剩餘 ${formatTime(remainingMs)} 區間提醒`);
+            }
+          }
+        }
+      });
+
+      customRules.filter(r => r.enabled && r.type === 'milestone').forEach(rule => {
+        const milestoneMs = getRuleUnitMs(rule);
+        const key = `${rule.id}_milestone`;
+        if (targetDurationMs > milestoneMs && remainingMs <= milestoneMs && !triggeredRuleIds.has(key)) {
+          triggeredRuleIds.add(key);
+          executeAlertRule(rule, `倒數剩餘 ${formatRuleUnitText(rule)}`);
+        }
+      });
+    }
+
+    // 倒數結束後 (未停止前) 之超時循環與單次提醒
+    function checkOvertimeRules(overtimeMs) {
+      // 1. 結束後每 N 分/秒持續提醒
+      customRules.filter(r => r.enabled && r.type === 'overtime_interval').forEach(rule => {
+        const intervalMs = getRuleUnitMs(rule);
+        const cycle = Math.floor(overtimeMs / intervalMs);
+        const key = `${rule.id}_ot_${cycle}`;
+        if (cycle > 0 && !triggeredRuleIds.has(key)) {
+          triggeredRuleIds.add(key);
+          executeAlertRule(rule, `倒數結束後已持續 ${formatTime(overtimeMs)}`);
+        }
+      });
+
+      // 2. 結束後再持續 N 分/秒時單次提醒
+      customRules.filter(r => r.enabled && r.type === 'overtime_milestone').forEach(rule => {
+        const targetOtMs = getRuleUnitMs(rule);
+        const key = `${rule.id}_ot_ms`;
+        if (overtimeMs >= targetOtMs && !triggeredRuleIds.has(key)) {
+          triggeredRuleIds.add(key);
+          executeAlertRule(rule, `倒數結束後已持續達 ${formatRuleUnitText(rule)}`);
+        }
+      });
+    }
+
+    /* =====================================================================
+       Timer Controls
+       ===================================================================== */
+    function toggleStartPause() {
+      getAudioContext();
+
+      if (timerState === 'FINISHED') {
+        resetTimer();
+        startTimer();
+        return;
+      }
+
+      if (timerState === 'IDLE' || timerState === 'PAUSED') {
+        if (timerState === 'IDLE' && !validateBaseTimeBeforeStart()) return;
+        startTimer();
+      } else if (timerState === 'RUNNING' || timerState === 'OVERTIME') {
+        pauseTimer();
+      }
+    }
+
+    function validateBaseTimeBeforeStart() {
+      const minEl = document.getElementById('inputTargetMinutes');
+      const secEl = document.getElementById('inputTargetSeconds');
+      if (!handleNumericInput(minEl, 0, 999, 'baseTimeError') || !handleNumericInput(secEl, 0, 59, 'baseTimeError')) {
+        showToast('時間欄位有誤', '請輸入有效的分鐘 (0~999) 與秒數 (0~59)', false);
+        return false;
+      }
+      const m = parseInt(minEl.value, 10) || 0;
+      const s = parseInt(secEl.value, 10) || 0;
+      if (m === 0 && s === 0) {
+        showInputError(secEl, document.getElementById('baseTimeError'), '倒數總時長必須大於 0 秒');
+        showToast('時間不可為零', '請設定至少 1 秒以上的倒數時間', false);
+        return false;
+      }
+      targetDurationMs = (m * 60 + s) * 1000;
+      return true;
+    }
+
+    function startTimer() {
+      const now = Date.now();
+      startTimestamp = now;
+
+      if (!startTimeDate) {
+        startTimeDate = new Date();
+        plannedEndTimeDate = new Date(now + targetDurationMs);
+        document.getElementById('displayStartTime').textContent = formatClock(startTimeDate);
+        document.getElementById('displayPlannedEndTime').textContent = formatClock(plannedEndTimeDate);
+        document.getElementById('displayActualEndTime').textContent = '--:--:--';
+        fireRuleType('start');
+        addLogEvent('START', `計時開始，設定時長: ${formatTime(targetDurationMs)}`);
+      } else {
+        addLogEvent('RESUME', `恢復計時，當前累計: ${formatTime(accumulatedElapsedMs)}`);
+      }
+
+      if (timerState !== 'OVERTIME') {
+        timerState = 'RUNNING';
+        setCompactStatus('bg-cyan-400 animate-pulse', '計時中', 'text-cyan-400');
+      }
+
+      document.getElementById('dialClickHint').classList.add('hidden');
+      document.getElementById('startPauseText').textContent = '暫停';
+      document.getElementById('zenStartPauseBtn').textContent = '暫停';
+
+      const stopBtn = document.getElementById('stopBtn');
+      stopBtn.disabled = false;
+      document.getElementById('stopBtnText').textContent = '完成';
+
+      clearInterval(timerIntervalId);
+      timerIntervalId = setInterval(timerTick, 100);
+      requestWakeLockIfNeeded();
+      if (typeof window.onTimerRunningStateChanged === 'function') window.onTimerRunningStateChanged(true);
+    }
+
+    function pauseTimer() {
+      clearInterval(timerIntervalId);
+      accumulatedElapsedMs += (Date.now() - startTimestamp);
+      timerState = 'PAUSED';
+      setCompactStatus('bg-amber-400', '已暫停', 'text-amber-300');
+      document.getElementById('startPauseText').textContent = '繼續';
+      document.getElementById('zenStartPauseBtn').textContent = '繼續';
+      stopVibrationNow(true);
+      stopCustomAudioNow();
+      if (typeof window.onTimerRunningStateChanged === 'function') window.onTimerRunningStateChanged(false);
+      addLogEvent('PAUSE', `使用者暫停計時 (當前累計: ${formatTime(accumulatedElapsedMs)})`);
+    }
+
+    function stopAndFinishTimer() {
+      if (timerState === 'IDLE' || timerState === 'FINISHED') return;
+
+      clearInterval(timerIntervalId);
+      if (timerState === 'RUNNING' || timerState === 'OVERTIME') {
+        accumulatedElapsedMs += (Date.now() - startTimestamp);
+      }
+
+      timerState = 'FINISHED';
+      actualEndTimeDate = new Date();
+      const totalElapsedMs = accumulatedElapsedMs;
+      const overtimeMs = Math.max(0, totalElapsedMs - targetDurationMs);
+
+      document.getElementById('displayActualEndTime').textContent = formatClock(actualEndTimeDate);
+      setCompactStatus('bg-emerald-400', '已完成', 'text-emerald-400', formatTime(totalElapsedMs));
+      document.getElementById('displayStatusText').className = 'text-emerald-300 font-bold';
+
+      updateBreathingVisual(0, false, true);
+      document.getElementById('timerTagBadge').className = 'px-3 py-0.5 mb-2 rounded-full text-xs font-medium bg-emerald-950 border border-emerald-700 text-emerald-300';
+      document.getElementById('timerTagBadge').textContent = '行程已完成';
+      document.getElementById('overtimeNotice').innerHTML = `總時長: <span class="text-emerald-300 font-bold">${formatTime(totalElapsedMs)}</span> ${overtimeMs > 0 ? `(超時 +${formatTime(overtimeMs)})` : '(達標)'}`;
+      document.getElementById('dialClickHint').classList.remove('hidden');
+
+      const stopBtn = document.getElementById('stopBtn');
+      stopBtn.disabled = true;
+      document.getElementById('stopBtnText').textContent = '已完成';
+      document.getElementById('startPauseText').textContent = '新計時';
+      document.getElementById('zenStartPauseBtn').textContent = '新計時';
+
+      addLogEvent('STOP', `計時終止結算 — 原定: ${formatTime(targetDurationMs)}，超時: ${formatTime(overtimeMs)}，總時長: ${formatTime(totalElapsedMs)}`);
+
+      const newRecord = {
+        id: 'hist_' + Date.now(),
+        tag: document.getElementById('inputTimerTag').value.trim() || '專注工作',
+        startTime: formatClock(startTimeDate),
+        plannedEndTime: formatClock(plannedEndTimeDate),
+        actualEndTime: formatClock(actualEndTimeDate),
+        targetMs: targetDurationMs,
+        overtimeMs: overtimeMs,
+        totalMs: totalElapsedMs,
+        logs: [...currentLogs],
+        note: '',
+        createdAt: Date.now()
+      };
+
+      saveToHistory(newRecord);
+      stopVibrationNow(true);
+      stopCustomAudioNow();
+      playPresetAudio('bell', false);
+      triggerRippleVisual();
+      releaseWakeLock();
+      if (typeof window.onTimerRunningStateChanged === 'function') window.onTimerRunningStateChanged(false);
+
+      showToast('🎉 行程完成並已寫入歷史', `開始 ${newRecord.startTime} → 結束 ${newRecord.actualEndTime}｜總時長 ${formatTime(totalElapsedMs)}`);
+    }
+
+    function resetTimer() {
+      clearInterval(timerIntervalId);
+      stopCustomAudioNow();
+      timerState = 'IDLE';
+      lastVisualPhase = '';
+      lastRenderedSecondKey = '';
+      startTimestamp = null;
+      accumulatedElapsedMs = 0;
+      startTimeDate = null;
+      plannedEndTimeDate = null;
+      actualEndTimeDate = null;
+      triggeredRuleIds.clear();
+
+      document.getElementById('displayStartTime').textContent = '--:--:--';
+      document.getElementById('displayPlannedEndTime').textContent = '--:--:--';
+      document.getElementById('displayActualEndTime').textContent = '--:--:--';
+      setCompactStatus('bg-cyan-400', '準備中', 'text-cyan-400');
+
+      document.getElementById('timerDisplay').textContent = formatTime(targetDurationMs);
+      document.getElementById('timerDisplay').classList.remove('text-rose-400');
+      document.getElementById('zenTimeDisplay').textContent = formatTime(targetDurationMs);
+      document.getElementById('zenTimeDisplay').classList.remove('text-rose-400');
+
+      const tagText = document.getElementById('inputTimerTag').value.trim() || '專注工作';
+      document.getElementById('timerTagBadge').className = 'px-3 py-0.5 mb-2 rounded-full text-xs font-medium bg-cyan-950/80 border border-cyan-800 text-cyan-300';
+      document.getElementById('timerTagBadge').textContent = tagText;
+      document.getElementById('zenTag').textContent = tagText;
+
+      document.getElementById('overtimeNotice').textContent = `目標: ${formatTime(targetDurationMs)}`;
+      document.getElementById('dialClickHint').classList.remove('hidden');
+      document.getElementById('progressCircle').style.strokeDashoffset = '0';
+      document.getElementById('startPauseText').textContent = '開始';
+      document.getElementById('zenStartPauseBtn').textContent = '開始';
+
+      const stopBtn = document.getElementById('stopBtn');
+      stopBtn.disabled = true;
+      document.getElementById('stopBtnText').textContent = '完成';
+
+      stopVibrationNow(true);
+      updateBreathingVisual(targetDurationMs, false);
+      releaseWakeLock();
+      if (typeof window.onTimerRunningStateChanged === 'function') window.onTimerRunningStateChanged(false);
+    }
+
+    function adjustTime(deltaSeconds) {
+      if (timerState === 'RUNNING' || timerState === 'OVERTIME') {
+        targetDurationMs = Math.max(1000, targetDurationMs + deltaSeconds * 1000);
+        plannedEndTimeDate = new Date(startTimeDate.getTime() + targetDurationMs);
+        document.getElementById('displayPlannedEndTime').textContent = formatClock(plannedEndTimeDate);
+        addLogEvent('TIME_ADJUST', `微調目標時長: ${deltaSeconds > 0 ? '+' : ''}${deltaSeconds} 秒`);
+        timerTick();
+        if (typeof window.onTimerRunningStateChanged === 'function') window.onTimerRunningStateChanged(true);
+      } else {
+        targetDurationMs = Math.max(1000, targetDurationMs + deltaSeconds * 1000);
+        document.getElementById('inputTargetMinutes').value = String(Math.floor(targetDurationMs / 60000));
+        document.getElementById('inputTargetSeconds').value = String(Math.floor((targetDurationMs % 60000) / 1000));
+        document.getElementById('timerDisplay').textContent = formatTime(targetDurationMs);
+        document.getElementById('zenTimeDisplay').textContent = formatTime(targetDurationMs);
+        document.getElementById('overtimeNotice').textContent = `目標: ${formatTime(targetDurationMs)}`;
+      }
+    }
+
+    function onBaseTimeInputChange() {
+      if (timerState !== 'IDLE' && timerState !== 'FINISHED') return;
+      const m = parseInt(document.getElementById('inputTargetMinutes').value, 10) || 0;
+      const s = parseInt(document.getElementById('inputTargetSeconds').value, 10) || 0;
+      const totalSec = Math.max(0, m * 60 + Math.min(59, s));
+      if (totalSec > 0) {
+        targetDurationMs = totalSec * 1000;
+        document.getElementById('timerDisplay').textContent = formatTime(targetDurationMs);
+        document.getElementById('zenTimeDisplay').textContent = formatTime(targetDurationMs);
+        document.getElementById('overtimeNotice').textContent = `目標: ${formatTime(targetDurationMs)}`;
+      }
+    }
+
+    function syncTagBadge() {
+      const val = document.getElementById('inputTimerTag').value.trim() || '專注工作';
+      if (timerState === 'IDLE' || timerState === 'RUNNING' || timerState === 'PAUSED') {
+        document.getElementById('timerTagBadge').textContent = val;
+        document.getElementById('zenTag').textContent = val;
+      }
+    }
+
+    function applyPreset(minutes, seconds, label, presetName, presetId = '') {
+      const doApply = () => {
+        activePresetId = presetId || '';
+        SafeStorage.set('chrono_active_preset_id', activePresetId);
+        const targetPreset = presetsList.find(p => p.id === activePresetId);
+        if (targetPreset) {
+          customRules = cloneRules(targetPreset.rules);
+          SafeStorage.set('chrono_custom_rules', customRules);
+          renderRulesList();
+          loadAllRuleAudiosFromDB();
+        }
+        document.getElementById('inputTargetMinutes').value = String(minutes);
+        document.getElementById('inputTargetSeconds').value = String(seconds);
+        document.getElementById('inputTimerTag').value = label;
+        clearInputError(document.getElementById('inputTargetMinutes'), document.getElementById('baseTimeError'));
+        clearInputError(document.getElementById('inputTargetSeconds'), document.getElementById('baseTimeError'));
+        onBaseTimeInputChange();
+        resetTimer();
+        renderPresetDropdownItems();
+        showToast('已套用預設', `${presetName || label} (${minutes}分${seconds > 0 ? seconds + '秒' : ''})`);
+      };
+
+      if (timerState === 'RUNNING' || timerState === 'OVERTIME') {
+        openConfirmModal('切換預設確認', '計時正在進行中，確定要套用新預設並重設當前計時嗎？', doApply);
+      } else {
+        doApply();
+      }
+    }
+
+    function toggleZenMode() {
+      document.getElementById('zenOverlay').classList.toggle('hidden');
+    }
+
+    /* =====================================================================
+       Logs & History
+       ===================================================================== */
+    function addLogEvent(type, message) {
+      const nowStr = formatClock(new Date());
+      currentLogs.unshift({ time: nowStr, type, message });
+      if (currentLogs.length > 200) {
+        currentLogs.length = 200;
+      }
+      renderLiveLogs();
+    }
+
+    function renderLiveLogs() {
+      const container = document.getElementById('liveLogsContainer');
+      if (currentLogs.length === 0) {
+        container.innerHTML = `<div class="text-slate-500 italic py-2 text-center">尚未啟動計時，點擊開始後將自動追蹤完整事件流...</div>`;
+        return;
+      }
+      container.innerHTML = currentLogs.map(log => `
+        <div class="flex items-start gap-2 py-1 border-b border-slate-900/60 last:border-0">
+          <span class="text-cyan-400 font-bold shrink-0">[${log.time}]</span>
+          <span class="text-slate-200">${escapeHtml(log.message)}</span>
+        </div>
+      `).join('');
+    }
+
+    function clearCurrentLogs() {
+      currentLogs = [];
+      renderLiveLogs();
+    }
+
+    function saveToHistory(record) {
+      historyRecords.unshift(record);
+      SafeStorage.set('chrono_history', historyRecords);
+      renderHistoryList();
+    }
+
+    function renderHistoryList() {
+      document.getElementById('historyCountBadge').textContent = historyRecords.length;
+      const container = document.getElementById('historyListContainer');
+
+      if (historyRecords.length === 0) {
+        container.innerHTML = `<div class="text-slate-500 text-xs italic text-center py-8">目前尚無歷史記錄，點擊「完成並結算」後將自動寫入於此。</div>`;
+        return;
+      }
+
+      container.innerHTML = historyRecords.map(item => `
+        <div class="p-3.5 rounded-xl border border-slate-800 bg-slate-900/60 space-y-2 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <input type="text" value="${escapeHtml(item.tag)}" onchange="updateHistoryTag('${item.id}', this.value)" class="px-2 py-0.5 rounded bg-cyan-950/90 border border-cyan-800/80 text-cyan-300 font-medium text-xs w-28 outline-none focus:border-cyan-400" title="可點擊編輯標籤" />
+            <span class="text-slate-400 font-mono text-[11px]">${item.startTime} ~ ${item.actualEndTime}</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1 py-1.5 font-mono text-center bg-slate-950/50 rounded-lg">
+            <div>
+              <span class="text-slate-500 text-[10px] block">預定時長</span>
+              <span class="text-slate-200 font-semibold">${formatTime(item.targetMs)}</span>
+            </div>
+            <div>
+              <span class="text-slate-500 text-[10px] block">超時時長</span>
+              <span class="${item.overtimeMs > 0 ? 'text-rose-400 font-bold' : 'text-slate-400'}">+${formatTime(item.overtimeMs)}</span>
+            </div>
+            <div>
+              <span class="text-slate-500 text-[10px] block">總時長</span>
+              <span class="text-cyan-300 font-bold">${formatTime(item.totalMs)}</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 pt-1 min-w-0">
+            <input type="text" value="${escapeHtml(item.note || '')}" placeholder="備註..." onchange="updateHistoryNote('${item.id}', this.value)" class="flex-1 min-w-0 px-2 py-1 rounded bg-slate-950 border border-slate-800 text-slate-300 text-xs outline-none focus:border-cyan-500" />
+            <button onclick="viewHistoryLogs('${item.id}')" class="text-slate-300 hover:text-cyan-300 px-2 py-1 rounded bg-slate-800 transition shrink-0 whitespace-nowrap" title="檢視執行日誌">日誌</button>
+            <button onclick="askDeleteHistoryItem('${item.id}')" class="text-slate-500 hover:text-rose-400 px-1.5 py-1 transition shrink-0" title="刪除記錄">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateHistoryTag(id, newTag) {
+      const target = historyRecords.find(x => x.id === id);
+      if (target) {
+        target.tag = newTag.trim() || '未分類';
+        SafeStorage.set('chrono_history', historyRecords);
+        showToast('標籤已更新', `已更新為：${target.tag}`);
+      }
+    }
+
+    function updateHistoryNote(id, newNote) {
+      const target = historyRecords.find(x => x.id === id);
+      if (target) {
+        target.note = newNote;
+        SafeStorage.set('chrono_history', historyRecords);
+        showToast('備註已儲存', '歷史記錄備註已更新');
+      }
+    }
+
+    function askDeleteHistoryItem(id) {
+      openConfirmModal('刪除歷史記錄', '確定要刪除這筆計時記錄嗎？', () => {
+        historyRecords = historyRecords.filter(x => x.id !== id);
+        SafeStorage.set('chrono_history', historyRecords);
+        renderHistoryList();
+        showToast('已刪除記錄', '該筆歷史記錄已移除');
+      });
+    }
+
+    function askClearAllHistory() {
+      if (historyRecords.length === 0) {
+        showToast('無記錄可清空', '目前歷史記錄已經是空的', false);
+        return;
+      }
+      openConfirmModal('清空所有歷史', '確定要清空所有歷史記錄嗎？此動作無法復原。', () => {
+        historyRecords = [];
+        SafeStorage.remove('chrono_history');
+        renderHistoryList();
+        showToast('歷史已清空', '所有歷史記錄已清理完畢');
+      });
+    }
+
+    function viewHistoryLogs(id) {
+      const target = historyRecords.find(x => x.id === id);
+      if (!target || !target.logs || target.logs.length === 0) {
+        showToast('無詳細日誌', '該次記錄無詳細事件時間軸', false);
+        return;
+      }
+      document.getElementById('logViewerTitle').textContent = `【${target.tag}】詳細執行時間軸 (${target.startTime} ~ ${target.actualEndTime})`;
+      document.getElementById('logViewerBody').innerHTML = target.logs.map(l => `
+        <div class="flex items-start gap-2 py-1.5 border-b border-slate-800/80 last:border-0">
+          <span class="text-cyan-400 font-bold shrink-0">[${l.time}]</span>
+          <span class="text-slate-200">${escapeHtml(l.message)}</span>
+        </div>
+      `).join('');
+      document.getElementById('logViewerModal').classList.remove('hidden');
+    }
+
+    function exportHistoryJSON() {
+      if (historyRecords.length === 0) {
+        showToast('無資料可匯出', '目前尚無任何歷史記錄', false);
+        return;
+      }
+      const blob = new Blob([JSON.stringify(historyRecords, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `chrono_history_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('匯出成功', '已下載歷史記錄 JSON 檔案');
+    }
+
+    function switchRightTab(tabName) {
+      const tabs = ['rules', 'history'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`tabBtn${t.charAt(0).toUpperCase() + t.slice(1)}`);
+        const content = document.getElementById(`tabContent${t.charAt(0).toUpperCase() + t.slice(1)}`);
+        if (!btn || !content) return;
+        if (t === tabName) {
+          btn.className = 'flex-1 py-2 text-xs font-semibold rounded-xl bg-cyan-600/30 text-cyan-300 border border-cyan-500/40 transition';
+          content.classList.remove('hidden');
+        } else {
+          btn.className = 'flex-1 py-2 text-xs font-semibold rounded-xl text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 transition';
+          content.classList.add('hidden');
+        }
+      });
+      if (tabName === 'history') renderHistoryList();
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function escapeJs(str) {
+      if (!str) return '';
+      return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme(currentThemeId, true);
+      updateWakeLockUI();
+      initVibrationSettingsUI();
+      renderSoundLibraryUI();
+
+      // 啟動時同步圓盤與當前選中的預設樣板，確保兩者永遠一致
+      let startupPreset = presetsList.find(p => p.id === activePresetId);
+      if (!startupPreset && presetsList.length > 0) {
+        startupPreset = presetsList[0];
+        activePresetId = startupPreset.id;
+        SafeStorage.set('chrono_active_preset_id', activePresetId);
+      }
+      if (startupPreset) {
+        customRules = cloneRules(startupPreset.rules);
+        SafeStorage.set('chrono_custom_rules', customRules);
+        document.getElementById('inputTargetMinutes').value = String(startupPreset.minutes);
+        document.getElementById('inputTargetSeconds').value = String(startupPreset.seconds);
+        document.getElementById('inputTimerTag').value = startupPreset.tag || startupPreset.name;
+      }
+
+      renderPresetDropdownItems();
+      onBaseTimeInputChange();
+      syncTagBadge();
+      renderRulesList();
+      renderHistoryList();
+
+      loadTTSVoices();
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = loadTTSVoices;
+      }
+
+      loadAllRuleAudiosFromDB();
+      const savedBreathSpeed = parseFloat(SafeStorage.get('chrono_breath_speed', 1));
+      applyBreathSpeed(Number.isFinite(savedBreathSpeed) ? savedBreathSpeed : 1, false);
+    });
+
+    function formatBreathSpeedText(speed) {
+      if (speed <= 0) return '關閉 (0)';
+      if (speed < 0.75) return `${speed.toFixed(2).replace(/\.?0+$/, '')}x (慢速)`;
+      if (speed <= 1.25) return `${speed.toFixed(2).replace(/\.?0+$/, '')}x (標準)`;
+      if (speed <= 2.25) return `${speed.toFixed(2).replace(/\.?0+$/, '')}x (快速)`;
+      return `${speed.toFixed(2).replace(/\.?0+$/, '')}x (疾速)`;
+    }
+
+    function applyBreathSpeed(val, persist = true) {
+      let speed = parseFloat(val);
+      if (!Number.isFinite(speed)) speed = 1;
+      speed = Math.max(0, Math.min(3, speed));
+      if (speed <= 0) {
+        document.documentElement.classList.add('breath-off');
+        document.documentElement.style.setProperty('--breath-speed', '1');
+      } else {
+        document.documentElement.classList.remove('breath-off');
+        document.documentElement.style.setProperty('--breath-speed', String(speed));
+      }
+      const slider = document.getElementById('breathSpeedSlider');
+      if (slider) slider.value = String(speed);
+      const label = document.getElementById('breathSpeedLabel');
+      if (label) label.textContent = formatBreathSpeedText(speed);
+      if (persist) SafeStorage.set('chrono_breath_speed', speed);
+    }
+
+    function onBreathSpeedChange(val) {
+      applyBreathSpeed(val, true);
+    }
+
+    function setBreathSpeedPreset(val) {
+      applyBreathSpeed(val, true);
+      showToast('呼吸燈頻率已更新', `目前設定：${formatBreathSpeedText(val)}`);
+    }
+
+    /* =====================================================================
+       Android 原生背景服務與鎖屏同步橋接 (AndroidBridge)
+       ===================================================================== */
+    window.onTimerRunningStateChanged = function(running) {
+      if (!window.AndroidBridge || typeof window.AndroidBridge.setTimerState !== 'function') return;
+      try {
+        if (running) {
+          const currentElapsedMs = accumulatedElapsedMs + (startTimestamp ? (Date.now() - startTimestamp) : 0);
+          const nativeGlobalMode = (vibrateMode === 'long_sec' || vibrateMode === 'continuous') ? vibrateMode : 'pattern';
+          const nativeGlobalPattern = resolveVibratePattern(vibrateMode, defaultVibPattern) || '200, 100, 200';
+          const nativeRules = customRules.map(r => {
+            const uiMode = resolveVibrateModeForUI(r.vibrateMode, r.vibrate, true);
+            const execMode = (uiMode === 'none' || uiMode === 'long_sec' || uiMode === 'continuous') ? uiMode : 'pattern';
+            const execPat = uiMode === 'none' ? '' : resolveVibratePattern(uiMode, r.vibrate);
+            return { ...r, sound: r.sound === 'custom' ? 'none' : r.sound, vibrateMode: execMode, vibrate: execPat };
+          });
+          const snapshot = {
+            accumulatedMs: Math.max(0, Math.round(currentElapsedMs)),
+            targetDurationMs: Math.max(1000, Math.round(targetDurationMs)),
+            vibrateEnabled: !!vibrateEnabled,
+            vibrateMode: nativeGlobalMode,
+            longVibrateSec: longVibrateSec || 5,
+            defaultVibPattern: nativeGlobalPattern,
+            triggeredKeys: Array.from(triggeredRuleIds),
+            rules: nativeRules
+          };
+          window.AndroidBridge.setTimerState(true, JSON.stringify(snapshot));
+        } else {
+          window.AndroidBridge.setTimerState(false, '');
+        }
+      } catch (e) {}
+    };
+
+    window.syncNativeFiredState = function(keys, logs) {
+      try {
+        if (Array.isArray(keys)) {
+          keys.forEach(k => triggeredRuleIds.add(k));
+        }
+        if (Array.isArray(logs) && logs.length > 0) {
+          logs.forEach(msg => addLogEvent('NATIVE_BG', String(msg)));
+        }
+        if (timerState === 'RUNNING' || timerState === 'OVERTIME') {
+          lastRenderedSecondKey = '';
+          timerTick();
+        }
+      } catch (e) {}
+    };
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && (timerState === 'RUNNING' || timerState === 'OVERTIME')) {
+        lastRenderedSecondKey = '';
+        timerTick();
+      }
+    });
+  </script>
+</body>
+</html>
