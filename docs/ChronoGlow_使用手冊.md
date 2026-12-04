@@ -1,6 +1,6 @@
-# ChronoGlow 跨平台智慧倒數計時器 — 完整使用手冊
+# 禪悅拾光 | ChronoGlow 跨平台智慧倒數計時器 — 完整使用手冊
 
-**版本**：v2.5.0（適用離線網頁版 `ChronoGlow.html` / Linux 執行檔 `chronoglow` / macOS 原生版 `ChronoGlow.app` / Android 版 `ChronoGlow-v2.5.0.apk`）
+**版本**：v2.5.0（適用離線網頁版 `ChronoGlow.html` / Linux 執行檔 `chronoglow` / macOS 原生版 `ChronoGlow.app` / Windows 執行檔 `chronoglow-windows-amd64.exe` / Android 版 `ChronoGlow-v2.5.0.apk`）
 
 ---
 
@@ -21,7 +21,7 @@
 
 ## 1. 產品簡介與核心特色
 
-**ChronoGlow** 是一款結合現代半透明毛玻璃（Glassmorphism）設計、動態呼吸光暈與多階段智慧提醒的跨平台倒數計時器。
+**禪悅拾光（ChronoGlow）** 是一款結合現代半透明毛玻璃（Glassmorphism）設計、動態呼吸光暈與多階段智慧提醒的跨平台倒數計時器。
 
 ### 核心亮點
 - **倒數無縫轉超時累計**：倒數歸零後若尚未手動按「完成」，會自動無縫轉入正向「超時累計（`+MM:SS`）」並精確結算總時長。

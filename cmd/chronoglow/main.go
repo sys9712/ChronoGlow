@@ -98,7 +98,7 @@ func main() {
 		}
 	}()
 
-	fmt.Printf("ChronoGlow 已啟動：%s\n", url)
+	fmt.Printf("禪悅拾光 | ChronoGlow 已啟動：%s\n", url)
 	fmt.Println("按 Ctrl+C 即可結束程式。")
 
 	if !*noOpen {
@@ -115,5 +115,5 @@ func main() {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
 	_ = srv.Shutdown(ctx)
-	fmt.Println("\n已停止 ChronoGlow。")
+	fmt.Println("\n已停止 禪悅拾光 | ChronoGlow。")
 }
