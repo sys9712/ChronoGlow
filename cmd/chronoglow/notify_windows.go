@@ -3,12 +3,22 @@
 package main
 
 import (
+	_ "embed"
+	"encoding/base64"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
 	"runtime"
+	"strings"
 	"sync"
 	"syscall"
 	"unicode/utf16"
 	"unsafe"
 )
+
+//go:embed icon.png
+var embeddedIconPNG []byte
 
 var (
 	kernel32DLL      = syscall.NewLazyDLL("kernel32.dll")
@@ -36,12 +46,8 @@ const (
 	nifTip  = 0x00000004
 	nifInfo = 0x00000010
 
-	niifInfo      = 0x00000001
-	niifUser      = 0x00000004
-	niifLargeIcon = 0x00000020
-
-	wmClose = 0x0010
-	wmApp   = 0x8000
+	niifInfo = 0x00000001
+	wmClose  = 0x0010
 )
 
 type wndClassExW struct {
@@ -95,10 +101,11 @@ type winMsg struct {
 }
 
 var (
-	trayMu    sync.Mutex
-	trayHwnd  uintptr
-	trayIcon  uintptr
-	trayReady bool
+	trayMu       sync.Mutex
+	trayHwnd     uintptr
+	trayIcon     uintptr
+	trayReady    bool
+	toastIconURI string
 )
 
 func copyUTF16(dst []uint16, s string) {
@@ -111,7 +118,39 @@ func copyUTF16(dst []uint16, s string) {
 	dst[len(u)] = 0
 }
 
+func escapeXML(s string) string {
+	r := strings.NewReplacer(
+		"&", "&amp;",
+		"<", "&lt;",
+		">", "&gt;",
+		`"`, "&quot;",
+		"'", "&apos;",
+	)
+	return r.Replace(s)
+}
+
+func encodePowerShellUTF16LE(script string) string {
+	u := utf16.Encode([]rune(script))
+	b := make([]byte, len(u)*2)
+	for i, v := range u {
+		b[i*2] = byte(v)
+		b[i*2+1] = byte(v >> 8)
+	}
+	return base64.StdEncoding.EncodeToString(b)
+}
+
 func initNotifier() {
+	// Extract icon.png to %LOCALAPPDATA%\ChronoGlow\icon.png for Windows Toast logo
+	if appData := os.Getenv("LOCALAPPDATA"); appData != "" {
+		dir := filepath.Join(appData, "ChronoGlow")
+		if err := os.MkdirAll(dir, 0o755); err == nil {
+			iconPath := filepath.Join(dir, "icon.png")
+			if err := os.WriteFile(iconPath, embeddedIconPNG, 0o644); err == nil {
+				toastIconURI = "file:///" + filepath.ToSlash(iconPath)
+			}
+		}
+	}
+
 	readyCh := make(chan struct{})
 	go func() {
 		runtime.LockOSThread()
@@ -147,7 +186,6 @@ func initNotifier() {
 			0, 0, hInst, 0,
 		)
 
-		// Load embedded icon resource ID 1, fallback to default application icon (32512)
 		hIcon, _, _ := procLoadIcon.Call(hInst, 1)
 		if hIcon == 0 {
 			hIcon, _, _ = procLoadIcon.Call(0, 32512)
@@ -186,7 +224,37 @@ func initNotifier() {
 	<-readyCh
 }
 
-func sendNativeNotification(title, body string) {
+func sendWinRTToast(title, body string) error {
+	logoXML := ""
+	if toastIconURI != "" {
+		logoXML = fmt.Sprintf(`<image placement="appLogoOverride" hint-crop="circle" src="%s"/>`, escapeXML(toastIconURI))
+	}
+	toastXML := fmt.Sprintf(
+		`<toast duration="short"><visual><binding template="ToastGeneric">%s<text>%s</text><text>%s</text></binding></visual><audio silent="true"/></toast>`,
+		logoXML,
+		escapeXML(title),
+		escapeXML(body),
+	)
+
+	psScript := fmt.Sprintf(`
+[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null
+[Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime] | Out-Null
+$xml = New-Object Windows.Data.Xml.Dom.XmlDocument
+$xml.LoadXml(@'
+%s
+'@)
+$toast = [Windows.UI.Notifications.ToastNotification]::new($xml)
+$appId = '{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\WindowsPowerShell\v1.0\powershell.exe'
+[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier($appId).Show($toast)
+`, toastXML)
+
+	encoded := encodePowerShellUTF16LE(psScript)
+	cmd := exec.Command("powershell.exe", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-EncodedCommand", encoded)
+	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
+	return cmd.Run()
+}
+
+func sendTrayBalloonFallback(title, body string) {
 	trayMu.Lock()
 	defer trayMu.Unlock()
 	if !trayReady || trayHwnd == 0 {
@@ -199,16 +267,18 @@ func sendNativeNotification(title, body string) {
 	nid.uID = 1
 	nid.uFlags = nifInfo | nifIcon | nifTip
 	nid.hIcon = trayIcon
-	nid.hBalloonIcon = trayIcon
-	nid.dwInfoFlags = niifUser | niifLargeIcon
-	if trayIcon == 0 {
-		nid.dwInfoFlags = niifInfo
-	}
+	nid.dwInfoFlags = niifInfo
 	copyUTF16(nid.szTip[:], "禪悅拾光 | ChronoGlow")
 	copyUTF16(nid.szInfoTitle[:], title)
 	copyUTF16(nid.szInfo[:], body)
 
 	procShellNotify.Call(nimModify, uintptr(unsafe.Pointer(&nid)))
+}
+
+func sendNativeNotification(title, body string) {
+	if err := sendWinRTToast(title, body); err != nil {
+		sendTrayBalloonFallback(title, body)
+	}
 }
 
 func cleanupNotifier() {
