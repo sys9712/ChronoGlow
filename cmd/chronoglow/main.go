@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	_ "embed"
+	"encoding/json"
 	"flag"
 	"fmt"
 	"net"
@@ -47,6 +48,9 @@ func main() {
 		}
 	}
 
+	initNotifier()
+	defer cleanupNotifier()
+
 	var hasConnected atomic.Bool
 	var lastSeen atomic.Int64
 	var byeAt atomic.Int64
@@ -69,6 +73,20 @@ func main() {
 	})
 	mux.HandleFunc("/api/bye", func(w http.ResponseWriter, r *http.Request) {
 		byeAt.Store(time.Now().UnixMilli())
+		w.WriteHeader(http.StatusNoContent)
+	})
+	mux.HandleFunc("/api/notify", func(w http.ResponseWriter, r *http.Request) {
+		touch()
+		var req struct {
+			Title string `json:"title"`
+			Body  string `json:"body"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err == nil {
+			if req.Title == "" {
+				req.Title = "禪悅拾光 | ChronoGlow"
+			}
+			go sendNativeNotification(req.Title, req.Body)
+		}
 		w.WriteHeader(http.StatusNoContent)
 	})
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {

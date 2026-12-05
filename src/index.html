@@ -3358,6 +3358,14 @@
 
     function sendDesktopNotification(title, body, tag = 'chronoglow') {
       try {
+        if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') {
+          fetch('/api/notify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title, body })
+          }).catch(() => {});
+          return;
+        }
         if ('Notification' in window && Notification.permission === 'granted') {
           const n = new Notification(title, { body, tag, renotify: true });
           n.onclick = () => { try { window.focus(); n.close(); } catch (e) {} };
