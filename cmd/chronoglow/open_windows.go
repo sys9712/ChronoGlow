@@ -39,8 +39,7 @@ func findWindowsChromium() string {
 }
 
 // openApp launches ChronoGlow as a standalone frameless app window on Windows without any CMD console.
-// Returns true if it waited for the standalone window to close.
-func openApp(url string, forceBrowser bool) bool {
+func openApp(url string, forceBrowser bool) {
 	if !forceBrowser {
 		if browserPath := findWindowsChromium(); browserPath != "" {
 			profileDir := filepath.Join(os.Getenv("LOCALAPPDATA"), "ChronoGlow", "AppProfile")
@@ -56,8 +55,7 @@ func openApp(url string, forceBrowser bool) bool {
 			)
 			cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
 			if err := cmd.Start(); err == nil {
-				_ = cmd.Wait()
-				return true
+				return
 			}
 		}
 	}
@@ -65,5 +63,4 @@ func openApp(url string, forceBrowser bool) bool {
 	cmd := exec.Command("rundll32", "url.dll,FileProtocolHandler", url)
 	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
 	_ = cmd.Start()
-	return false
 }

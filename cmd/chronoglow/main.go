@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"sync/atomic"
 	"syscall"
 	"time"
 )
@@ -16,32 +17,70 @@ import (
 //go:embed ChronoGlow.html
 var indexHTML []byte
 
+func isExistingInstance(addr string) bool {
+	client := &http.Client{Timeout: 500 * time.Millisecond}
+	resp, err := client.Get("http://" + addr + "/api/ping")
+	if err != nil {
+		return false
+	}
+	defer resp.Body.Close()
+	return resp.StatusCode == http.StatusOK
+}
+
 func main() {
 	port := flag.Int("port", 8765, "Local HTTP port (falls back to a free port if busy)")
 	noOpen := flag.Bool("no-open", false, "Do not automatically open browser")
 	forceBrowser := flag.Bool("browser", false, "Open in normal browser tab instead of standalone app window")
 	flag.Parse()
 
-	mux := http.NewServeMux()
-	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/" && r.URL.Path != "/index.html" && r.URL.Path != "/ChronoGlow.html" {
-			http.NotFound(w, r)
-			return
-		}
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.Header().Set("Cache-Control", "no-store")
-		_, _ = w.Write(indexHTML)
-	})
-
 	addr := fmt.Sprintf("127.0.0.1:%d", *port)
 	ln, err := net.Listen("tcp", addr)
 	if err != nil {
+		if !*noOpen && isExistingInstance(addr) {
+			openApp("http://"+addr+"/", *forceBrowser)
+			return
+		}
 		ln, err = net.Listen("tcp", "127.0.0.1:0")
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "無法啟動本地伺服器: %v\n", err)
 			os.Exit(1)
 		}
 	}
+
+	var hasConnected atomic.Bool
+	var lastSeen atomic.Int64
+	var byeAt atomic.Int64
+	startedAt := time.Now()
+
+	touch := func() {
+		hasConnected.Store(true)
+		lastSeen.Store(time.Now().UnixMilli())
+		byeAt.Store(0)
+	}
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("/api/ping", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("chronoglow"))
+	})
+	mux.HandleFunc("/api/heartbeat", func(w http.ResponseWriter, r *http.Request) {
+		touch()
+		w.WriteHeader(http.StatusNoContent)
+	})
+	mux.HandleFunc("/api/bye", func(w http.ResponseWriter, r *http.Request) {
+		byeAt.Store(time.Now().UnixMilli())
+		w.WriteHeader(http.StatusNoContent)
+	})
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/" && r.URL.Path != "/index.html" && r.URL.Path != "/ChronoGlow.html" {
+			http.NotFound(w, r)
+			return
+		}
+		touch()
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-store")
+		_, _ = w.Write(indexHTML)
+	})
 
 	actualAddr := ln.Addr().String()
 	url := fmt.Sprintf("http://%s/", actualAddr)
@@ -61,12 +100,35 @@ func main() {
 	fmt.Printf("禪悅拾光 | ChronoGlow 已啟動：%s\n", url)
 	fmt.Println("按 Ctrl+C 即可結束程式。")
 
-	appClosedCh := make(chan struct{})
+	doneCh := make(chan struct{})
 	if !*noOpen {
 		go func() {
 			time.Sleep(150 * time.Millisecond)
-			if waited := openApp(url, *forceBrowser); waited {
-				close(appClosedCh)
+			openApp(url, *forceBrowser)
+		}()
+
+		go func() {
+			ticker := time.NewTicker(1 * time.Second)
+			defer ticker.Stop()
+			for range ticker.C {
+				nowMs := time.Now().UnixMilli()
+				if !hasConnected.Load() {
+					if time.Since(startedAt) > 60*time.Second {
+						close(doneCh)
+						return
+					}
+					continue
+				}
+				bye := byeAt.Load()
+				seen := lastSeen.Load()
+				if bye > 0 && bye >= seen && nowMs-bye > 4000 {
+					close(doneCh)
+					return
+				}
+				if nowMs-seen > 15000 {
+					close(doneCh)
+					return
+				}
 			}
 		}()
 	}
@@ -76,7 +138,7 @@ func main() {
 
 	select {
 	case <-sigCh:
-	case <-appClosedCh:
+	case <-doneCh:
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)

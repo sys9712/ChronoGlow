@@ -7,10 +7,10 @@ import (
 	"runtime"
 )
 
-func openApp(url string, forceBrowser bool) bool {
+func openApp(url string, forceBrowser bool) {
 	if runtime.GOOS == "darwin" {
 		_ = exec.Command("open", url).Start()
-		return false
+		return
 	}
 
 	if !forceBrowser {
@@ -24,7 +24,7 @@ func openApp(url string, forceBrowser bool) bool {
 		for _, bin := range candidates {
 			if path, err := exec.LookPath(bin); err == nil {
 				if err := exec.Command(path, "--app="+url).Start(); err == nil {
-					return false
+					return
 				}
 			}
 		}
@@ -33,5 +33,4 @@ func openApp(url string, forceBrowser bool) bool {
 	if path, err := exec.LookPath("xdg-open"); err == nil {
 		_ = exec.Command(path, url).Start()
 	}
-	return false
 }
