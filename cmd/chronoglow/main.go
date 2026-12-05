@@ -8,53 +8,13 @@ import (
 	"net"
 	"net/http"
 	"os"
-	"os/exec"
 	"os/signal"
-	"runtime"
 	"syscall"
 	"time"
 )
 
 //go:embed ChronoGlow.html
 var indexHTML []byte
-
-func openApp(url string, forceBrowser bool) {
-	switch runtime.GOOS {
-	case "windows":
-		if !forceBrowser {
-			for _, bin := range []string{"msedge", "chrome"} {
-				if path, err := exec.LookPath(bin); err == nil {
-					if err := exec.Command(path, "--app="+url).Start(); err == nil {
-						return
-					}
-				}
-			}
-		}
-		_ = exec.Command("cmd", "/c", "start", "", url).Start()
-	case "darwin":
-		_ = exec.Command("open", url).Start()
-	default:
-		if !forceBrowser {
-			candidates := []string{
-				"google-chrome",
-				"chromium",
-				"chromium-browser",
-				"microsoft-edge",
-				"brave-browser",
-			}
-			for _, bin := range candidates {
-				if path, err := exec.LookPath(bin); err == nil {
-					if err := exec.Command(path, "--app="+url).Start(); err == nil {
-						return
-					}
-				}
-			}
-		}
-		if path, err := exec.LookPath("xdg-open"); err == nil {
-			_ = exec.Command(path, url).Start()
-		}
-	}
-}
 
 func main() {
 	port := flag.Int("port", 8765, "Local HTTP port (falls back to a free port if busy)")
@@ -101,16 +61,23 @@ func main() {
 	fmt.Printf("禪悅拾光 | ChronoGlow 已啟動：%s\n", url)
 	fmt.Println("按 Ctrl+C 即可結束程式。")
 
+	appClosedCh := make(chan struct{})
 	if !*noOpen {
 		go func() {
 			time.Sleep(150 * time.Millisecond)
-			openApp(url, *forceBrowser)
+			if waited := openApp(url, *forceBrowser); waited {
+				close(appClosedCh)
+			}
 		}()
 	}
 
 	sigCh := make(chan os.Signal, 1)
 	signal.Notify(sigCh, syscall.SIGINT, syscall.SIGTERM)
-	<-sigCh
+
+	select {
+	case <-sigCh:
+	case <-appClosedCh:
+	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()

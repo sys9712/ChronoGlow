@@ -3435,6 +3435,23 @@ Check your Browserslist config to be sure that your targets are set up correctly
       }
     }
 
+    function requestDesktopNotificationPermission() {
+      try {
+        if ('Notification' in window && Notification.permission === 'default') {
+          Notification.requestPermission().catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function sendDesktopNotification(title, body, tag = 'chronoglow') {
+      try {
+        if ('Notification' in window && Notification.permission === 'granted') {
+          const n = new Notification(title, { body, tag, renotify: true });
+          n.onclick = () => { try { window.focus(); n.close(); } catch (e) {} };
+        }
+      } catch (e) {}
+    }
+
     function executeAlertRule(rule, reasonDesc) {
       triggerRippleVisual();
       if (rule.type !== 'interval' && rule.type !== 'overtime_interval') {
@@ -3452,6 +3469,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
         triggerVibration(rule.vibrate, rVibMode, rule.longVibrateSec);
       }
       if (rule.tts) speakTTS(rule.tts);
+
+      const currentTag = document.getElementById('inputTimerTag')?.value.trim() || '專注工作';
+      sendDesktopNotification(`禪悅拾光 | ${rule.name}`, `${currentTag} — ${reasonDesc}`, `chronoglow-${rule.id}`);
     }
 
     function fireRuleType(type) {
@@ -3535,6 +3555,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
        ===================================================================== */
     function toggleStartPause() {
       getAudioContext();
+      requestDesktopNotificationPermission();
 
       if (timerState === 'FINISHED') {
         resetTimer();
