@@ -1,11 +1,15 @@
 package main
 
 import (
+	"bytes"
 	"context"
+	"crypto/rand"
 	_ "embed"
+	"encoding/hex"
 	"encoding/json"
 	"flag"
 	"fmt"
+	"io"
 	"net"
 	"net/http"
 	"os"
@@ -18,6 +22,14 @@ import (
 //go:embed ChronoGlow.html
 var indexHTML []byte
 
+func generateSessionToken() string {
+	b := make([]byte, 16)
+	if _, err := rand.Read(b); err != nil {
+		return fmt.Sprintf("%d", time.Now().UnixNano())
+	}
+	return hex.EncodeToString(b)
+}
+
 func isExistingInstance(addr string) bool {
 	client := &http.Client{Timeout: 500 * time.Millisecond}
 	resp, err := client.Get("http://" + addr + "/api/ping")
@@ -26,6 +38,79 @@ func isExistingInstance(addr string) bool {
 	}
 	defer resp.Body.Close()
 	return resp.StatusCode == http.StatusOK
+}
+
+func newAppHandler(sessionToken string, touch func(), onBye func()) http.Handler {
+	injectedHTML := bytes.Replace(
+		indexHTML,
+		[]byte("<head>"),
+		[]byte(fmt.Sprintf("<head>\n  <meta name=\"chrono-token\" content=\"%s\">", sessionToken)),
+		1,
+	)
+
+	requireAuthPost := func(w http.ResponseWriter, r *http.Request) bool {
+		if r.Method != http.MethodPost {
+			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+			return false
+		}
+		tok := r.Header.Get("X-Chrono-Token")
+		if tok == "" {
+			tok = r.URL.Query().Get("token")
+		}
+		if tok == "" || tok != sessionToken {
+			http.Error(w, "forbidden", http.StatusForbidden)
+			return false
+		}
+		return true
+	}
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("/api/ping", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("chronoglow"))
+	})
+	mux.HandleFunc("/api/heartbeat", func(w http.ResponseWriter, r *http.Request) {
+		if !requireAuthPost(w, r) {
+			return
+		}
+		touch()
+		w.WriteHeader(http.StatusNoContent)
+	})
+	mux.HandleFunc("/api/bye", func(w http.ResponseWriter, r *http.Request) {
+		if !requireAuthPost(w, r) {
+			return
+		}
+		onBye()
+		w.WriteHeader(http.StatusNoContent)
+	})
+	mux.HandleFunc("/api/notify", func(w http.ResponseWriter, r *http.Request) {
+		if !requireAuthPost(w, r) {
+			return
+		}
+		touch()
+		var req struct {
+			Title string `json:"title"`
+			Body  string `json:"body"`
+		}
+		if err := json.NewDecoder(io.LimitReader(r.Body, 4096)).Decode(&req); err == nil {
+			if req.Title == "" {
+				req.Title = "禪悅拾光 | ChronoGlow"
+			}
+			go sendNativeNotification(req.Title, req.Body)
+		}
+		w.WriteHeader(http.StatusNoContent)
+	})
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/" && r.URL.Path != "/index.html" && r.URL.Path != "/ChronoGlow.html" {
+			http.NotFound(w, r)
+			return
+		}
+		touch()
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-store")
+		_, _ = w.Write(injectedHTML)
+	})
+	return mux
 }
 
 func main() {
@@ -61,50 +146,18 @@ func main() {
 		lastSeen.Store(time.Now().UnixMilli())
 		byeAt.Store(0)
 	}
-
-	mux := http.NewServeMux()
-	mux.HandleFunc("/api/ping", func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusOK)
-		_, _ = w.Write([]byte("chronoglow"))
-	})
-	mux.HandleFunc("/api/heartbeat", func(w http.ResponseWriter, r *http.Request) {
-		touch()
-		w.WriteHeader(http.StatusNoContent)
-	})
-	mux.HandleFunc("/api/bye", func(w http.ResponseWriter, r *http.Request) {
+	onBye := func() {
 		byeAt.Store(time.Now().UnixMilli())
-		w.WriteHeader(http.StatusNoContent)
-	})
-	mux.HandleFunc("/api/notify", func(w http.ResponseWriter, r *http.Request) {
-		touch()
-		var req struct {
-			Title string `json:"title"`
-			Body  string `json:"body"`
-		}
-		if err := json.NewDecoder(r.Body).Decode(&req); err == nil {
-			if req.Title == "" {
-				req.Title = "禪悅拾光 | ChronoGlow"
-			}
-			go sendNativeNotification(req.Title, req.Body)
-		}
-		w.WriteHeader(http.StatusNoContent)
-	})
-	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/" && r.URL.Path != "/index.html" && r.URL.Path != "/ChronoGlow.html" {
-			http.NotFound(w, r)
-			return
-		}
-		touch()
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.Header().Set("Cache-Control", "no-store")
-		_, _ = w.Write(indexHTML)
-	})
+	}
+
+	sessionToken := generateSessionToken()
+	handler := newAppHandler(sessionToken, touch, onBye)
 
 	actualAddr := ln.Addr().String()
 	url := fmt.Sprintf("http://%s/", actualAddr)
 
 	srv := &http.Server{
-		Handler:           mux,
+		Handler:           handler,
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

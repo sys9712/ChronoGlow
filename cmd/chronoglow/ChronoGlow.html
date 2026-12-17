@@ -1193,8 +1193,15 @@ Check your Browserslist config to be sure that your targets are set up correctly
           if (storageAvailable) {
             try {
               window.localStorage.setItem(key, JSON.stringify(val));
-            } catch (e) {}
+              return true;
+            } catch (e) {
+              if (typeof showToast === 'function') {
+                showToast('本機儲存空間已滿', '部分資料僅暫存於記憶體，建議清理歷史記錄', false);
+              }
+              return false;
+            }
           }
+          return true;
         },
         remove(key) {
           delete memoryFallback[key];
@@ -1504,14 +1511,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
     async function saveRuleAudioToDB(ruleId, name, arrayBuffer) {
       const key = getAudioKey(ruleId);
-      try {
-        if (arrayBuffer && arrayBuffer.byteLength <= 1500000) {
-          SafeStorage.set(`chrono_rule_audio_${key}`, {
-            name: name || '自定 MP3',
-            b64: arrayBufferToBase64(arrayBuffer)
-          });
-        }
-      } catch (e) {}
+      try { SafeStorage.remove(`chrono_rule_audio_${key}`); } catch (e) {}
       try {
         const db = await openRuleAudioDB();
         if (!db) return;
@@ -1522,7 +1522,10 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
     async function deleteRuleAudioFromDB(ruleId) {
       const key = getAudioKey(ruleId);
-      try { SafeStorage.remove(`chrono_rule_audio_${key}`); } catch (e) {}
+      try {
+        SafeStorage.remove(`chrono_rule_audio_${key}`);
+        SafeStorage.remove(`chrono_rule_audio_${ruleId}`);
+      } catch (e) {}
       try {
         const db = await openRuleAudioDB();
         if (!db) return;
@@ -1532,15 +1535,24 @@ Check your Browserslist config to be sure that your targets are set up correctly
     }
 
     async function loadAllRuleAudiosFromDB() {
+      // 遷移舊版 localStorage MP3 至 IndexedDB 並釋放 localStorage 空間
       try {
         customRules.forEach(r => {
           const key = getAudioKey(r.id);
-          const cached = SafeStorage.get(`chrono_rule_audio_${key}`, null) || SafeStorage.get(`chrono_rule_audio_${r.id}`, null);
-          if (cached && cached.b64) {
-            ruleAudioRawBuffers.set(key, {
-              name: cached.name || r.customAudioName || '自定 MP3',
-              data: base64ToArrayBuffer(cached.b64)
-            });
+          const legacyKey = SafeStorage.get(`chrono_rule_audio_${key}`, null)
+            ? `chrono_rule_audio_${key}`
+            : (SafeStorage.get(`chrono_rule_audio_${r.id}`, null) ? `chrono_rule_audio_${r.id}` : null);
+          if (legacyKey) {
+            const cached = SafeStorage.get(legacyKey, null);
+            if (cached && cached.b64) {
+              const buf = base64ToArrayBuffer(cached.b64);
+              ruleAudioRawBuffers.set(key, {
+                name: cached.name || r.customAudioName || '自定 MP3',
+                data: buf
+              });
+              saveRuleAudioToDB(r.id, cached.name || r.customAudioName || '自定 MP3', buf);
+            }
+            SafeStorage.remove(legacyKey);
           }
         });
       } catch (e) {}
@@ -2628,7 +2640,7 @@ Check your Browserslist config to be sure that your targets are set up correctly
       container.innerHTML = filtered.map(p => {
         const isActive = p.id === activePresetId;
         return `
-        <button data-active-preset="${isActive}" onclick="applyPreset(${p.minutes}, ${p.seconds}, '${escapeJs(p.tag)}', '${escapeJs(p.name)}', '${escapeJs(p.id)}'); closePresetDropdown();" class="w-full text-left px-3 py-2 rounded-xl flex items-center justify-between gap-2 transition group ${isActive ? 'bg-cyan-600/25 border border-cyan-400/60' : 'hover:bg-slate-800/90 border border-transparent'}">
+        <button data-active-preset="${isActive}" onclick="applyPresetById('${escapeJs(p.id)}'); closePresetDropdown();" class="w-full text-left px-3 py-2 rounded-xl flex items-center justify-between gap-2 transition group ${isActive ? 'bg-cyan-600/25 border border-cyan-400/60' : 'hover:bg-slate-800/90 border border-transparent'}">
           <div class="min-w-0 flex-1">
             <div class="text-xs font-semibold ${isActive ? 'text-cyan-300' : 'text-slate-200 group-hover:text-cyan-300'} truncate flex items-center gap-1.5">
               ${isActive ? '<span class="text-cyan-400 font-bold">✓</span>' : ''}
@@ -2698,9 +2710,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
             <div class="text-[11px] text-slate-400">標籤: ${escapeHtml(p.tag)}</div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="applyPreset(${p.minutes}, ${p.seconds}, '${escapeJs(p.tag)}', '${escapeJs(p.name)}', '${escapeJs(p.id)}'); closePresetManagerModal();" class="px-2 py-1 rounded bg-cyan-900/40 text-cyan-300 hover:bg-cyan-800/60 font-medium text-[11px]">套用</button>
-            <button onclick="editPresetItem('${p.id}')" class="p-1 rounded text-slate-400 hover:text-white" title="編輯">✏️</button>
-            <button onclick="deletePresetItem('${p.id}')" class="p-1 rounded text-slate-500 hover:text-rose-400" title="刪除">✕</button>
+            <button onclick="applyPresetById('${escapeJs(p.id)}'); closePresetManagerModal();" class="px-2 py-1 rounded bg-cyan-900/40 text-cyan-300 hover:bg-cyan-800/60 font-medium text-[11px]">套用</button>
+            <button onclick="editPresetItem('${escapeJs(p.id)}')" class="p-1 rounded text-slate-400 hover:text-white" title="編輯">✏️</button>
+            <button onclick="deletePresetItem('${escapeJs(p.id)}')" class="p-1 rounded text-slate-500 hover:text-rose-400" title="刪除">✕</button>
           </div>
         </div>
       `).join('');
@@ -2757,18 +2769,53 @@ Check your Browserslist config to be sure that your targets are set up correctly
       document.getElementById('cancelEditPresetBtn').classList.remove('hidden');
     }
 
+    async function purgePresetAudios(preset) {
+      if (!preset) return;
+      const prefix = `${preset.id}__`;
+      for (const k of Array.from(ruleAudioBuffers.keys())) {
+        if (k.startsWith(prefix)) ruleAudioBuffers.delete(k);
+      }
+      for (const k of Array.from(ruleAudioRawBuffers.keys())) {
+        if (k.startsWith(prefix)) ruleAudioRawBuffers.delete(k);
+      }
+      try {
+        const db = await openRuleAudioDB();
+        if (db && Array.isArray(preset.rules)) {
+          const tx = db.transaction('rule_audios', 'readwrite');
+          const store = tx.objectStore('rule_audios');
+          preset.rules.forEach(r => store.delete(prefix + r.id));
+        }
+      } catch (e) {}
+    }
+
     function deletePresetItem(id) {
+      const target = presetsList.find(x => x.id === id);
+      purgePresetAudios(target);
       presetsList = presetsList.filter(x => x.id !== id);
       SafeStorage.set('chrono_custom_presets', presetsList);
+      if (activePresetId === id) {
+        activePresetId = presetsList[0]?.id || '';
+        SafeStorage.set('chrono_active_preset_id', activePresetId);
+        if (presetsList[0]) {
+          customRules = cloneRules(presetsList[0].rules);
+          SafeStorage.set('chrono_custom_rules', customRules);
+          renderRulesList();
+        }
+      }
       renderPresetDropdownItems();
       renderModalPresetsList();
-      showToast('已刪除樣板', '該樣板已自清單中移除');
+      showToast('已刪除樣板', '該樣板與其專屬音訊已自清單中移除');
     }
 
     function askRestoreDefaultPresets() {
       openConfirmModal('恢復原廠預設', '確定要恢復原廠 4 組預設樣板嗎？自訂的樣板將被覆蓋。', () => {
-        presetsList = [...DEFAULT_PRESETS];
+        presetsList = DEFAULT_PRESETS.map(p => ({ ...p, rules: cloneRules(DEFAULT_RULES) }));
         SafeStorage.set('chrono_custom_presets', presetsList);
+        activePresetId = presetsList[0].id;
+        SafeStorage.set('chrono_active_preset_id', activePresetId);
+        customRules = cloneRules(presetsList[0].rules);
+        SafeStorage.set('chrono_custom_rules', customRules);
+        renderRulesList();
         renderPresetDropdownItems();
         resetPresetForm();
         renderModalPresetsList();
@@ -3440,12 +3487,19 @@ Check your Browserslist config to be sure that your targets are set up correctly
       } catch (e) {}
     }
 
+    function getChronoToken() {
+      return document.querySelector('meta[name="chrono-token"]')?.content || '';
+    }
+
     function sendDesktopNotification(title, body, tag = 'chronoglow') {
       try {
         if (location.hostname === '127.0.0.1' || location.hostname === 'localhost') {
           fetch('/api/notify', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Chrono-Token': getChronoToken()
+            },
             body: JSON.stringify({ title, body })
           }).catch(() => {});
           return;
@@ -3781,6 +3835,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
       }
     }
 
+    function applyPresetById(id) {
+      const p = presetsList.find(x => x.id === id);
+      if (!p) return;
+      applyPreset(p.minutes, p.seconds, p.tag, p.name, p.id);
+    }
+
     function applyPreset(minutes, seconds, label, presetName, presetId = '') {
       const doApply = () => {
         activePresetId = presetId || '';
@@ -3956,7 +4016,9 @@ Check your Browserslist config to be sure that your targets are set up correctly
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `chrono_history_${new Date().toISOString().slice(0, 10)}.json`;
+      const now = new Date();
+      const localDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      a.download = `chrono_history_${localDate}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('匯出成功', '已下載歷史記錄 JSON 檔案');
@@ -3986,7 +4048,12 @@ Check your Browserslist config to be sure that your targets are set up correctly
 
     function escapeJs(str) {
       if (!str) return '';
-      return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      return String(str)
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '\\"')
+        .replace(/\n/g, '\\n')
+        .replace(/\r/g, '\\r');
     }
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -4119,14 +4186,23 @@ Check your Browserslist config to be sure that your targets are set up correctly
     /* Local Launcher Heartbeat */
     (function initLocalServerHeartbeat() {
       if (location.hostname !== "127.0.0.1" && location.hostname !== "localhost") return;
+      const tok = getChronoToken();
       const sendHb = () => {
-        try { fetch("/api/heartbeat", { method: "POST", keepalive: true }).catch(() => {}); } catch (e) {}
+        try {
+          fetch("/api/heartbeat", {
+            method: "POST",
+            headers: { "X-Chrono-Token": tok },
+            keepalive: true
+          }).catch(() => {});
+        } catch (e) {}
       };
       sendHb();
       setInterval(sendHb, 3000);
       window.addEventListener("pagehide", () => {
         try {
-          if (navigator.sendBeacon) navigator.sendBeacon("/api/bye");
+          if (navigator.sendBeacon) {
+            navigator.sendBeacon("/api/bye?token=" + encodeURIComponent(tok));
+          }
         } catch (e) {}
       });
     })();

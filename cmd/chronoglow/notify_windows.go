@@ -3,6 +3,7 @@
 package main
 
 import (
+	"context"
 	_ "embed"
 	"encoding/base64"
 	"fmt"
@@ -13,6 +14,7 @@ import (
 	"strings"
 	"sync"
 	"syscall"
+	"time"
 	"unicode/utf16"
 	"unsafe"
 )
@@ -224,7 +226,14 @@ func initNotifier() {
 	<-readyCh
 }
 
+func sanitizeSingleLine(s string) string {
+	r := strings.NewReplacer("\r", " ", "\n", " ")
+	return strings.TrimSpace(r.Replace(s))
+}
+
 func sendWinRTToast(title, body string) error {
+	cleanTitle := sanitizeSingleLine(title)
+	cleanBody := sanitizeSingleLine(body)
 	logoXML := ""
 	if toastIconURI != "" {
 		logoXML = fmt.Sprintf(`<image placement="appLogoOverride" hint-crop="circle" src="%s"/>`, escapeXML(toastIconURI))
@@ -232,8 +241,8 @@ func sendWinRTToast(title, body string) error {
 	toastXML := fmt.Sprintf(
 		`<toast duration="short"><visual><binding template="ToastGeneric">%s<text>%s</text><text>%s</text></binding></visual><audio silent="true"/></toast>`,
 		logoXML,
-		escapeXML(title),
-		escapeXML(body),
+		escapeXML(cleanTitle),
+		escapeXML(cleanBody),
 	)
 
 	psScript := fmt.Sprintf(`
@@ -249,7 +258,9 @@ $appId = '{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\WindowsPowerShell\v1.0\powershe
 `, toastXML)
 
 	encoded := encodePowerShellUTF16LE(psScript)
-	cmd := exec.Command("powershell.exe", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-EncodedCommand", encoded)
+	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "powershell.exe", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-EncodedCommand", encoded)
 	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
 	return cmd.Run()
 }
