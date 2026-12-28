@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/rand"
+	"crypto/subtle"
 	_ "embed"
 	"encoding/hex"
 	"encoding/json"
@@ -57,7 +58,7 @@ func newAppHandler(sessionToken string, touch func(), onBye func()) http.Handler
 		if tok == "" {
 			tok = r.URL.Query().Get("token")
 		}
-		if tok == "" || tok != sessionToken {
+		if tok == "" || subtle.ConstantTimeCompare([]byte(tok), []byte(sessionToken)) != 1 {
 			http.Error(w, "forbidden", http.StatusForbidden)
 			return false
 		}

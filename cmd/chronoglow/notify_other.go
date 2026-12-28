@@ -20,10 +20,14 @@ func sendNativeNotification(title, body string) {
 			return strings.ReplaceAll(s, `"`, `\"`)
 		}
 		script := fmt.Sprintf(`display notification "%s" with title "%s"`, esc(body), esc(title))
-		_ = exec.Command("osascript", "-e", script).Start()
+		go func() {
+			_ = exec.Command("osascript", "-e", script).Run()
+		}()
 	default:
 		if path, err := exec.LookPath("notify-send"); err == nil {
-			_ = exec.Command(path, title, body).Start()
+			go func() {
+				_ = exec.Command(path, "--", title, body).Run()
+			}()
 		}
 	}
 }

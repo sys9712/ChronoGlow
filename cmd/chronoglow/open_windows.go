@@ -42,7 +42,11 @@ func findWindowsChromium() string {
 func openApp(url string, forceBrowser bool) {
 	if !forceBrowser {
 		if browserPath := findWindowsChromium(); browserPath != "" {
-			profileDir := filepath.Join(os.Getenv("LOCALAPPDATA"), "ChronoGlow", "AppProfile")
+			baseDir := os.Getenv("LOCALAPPDATA")
+			if baseDir == "" {
+				baseDir = os.TempDir()
+			}
+			profileDir := filepath.Join(baseDir, "ChronoGlow", "AppProfile")
 			_ = os.MkdirAll(profileDir, 0o755)
 
 			cmd := exec.Command(

@@ -29,6 +29,9 @@
    - **解法**：對 `title`/`body` 過濾 `\r`/`\n` 防止跳脫 `@' ... '@` here-string，並用 `exec.CommandContext` 限制 8 秒逾時。
 6. **Android APK 重新打包規範**
    - **規範**：`resources.arsc` 必須以 `ZIP_STORED`（不壓縮）寫入，再經 `zipalign -p 4` 與 `apksigner` 簽章；若與舊版簽章不同，手機需先解除安裝舊版。
+7. **離線 Tailwind 來源不再依賴 `/tmp`**
+   - **原因**：VM 或容器清空 `/tmp` 後，`build.sh` 讀取 `/tmp/tailwindcss.min.js` 會直接中斷；`zipalign`/`apksigner` 也會在缺少 APK 解包目錄時失敗。
+   - **解法**：將離線 `tailwindcss.min.js` 納入 repo（`assets/vendor/tailwindcss.min.js`），並在 `build.sh` 對 APK/macOS 重打包加上存在性判斷。
 
 ## 3. 確定不做（Out of Scope）
 - 不加入雲端同步、會員登入、後端資料庫或多人協作功能。

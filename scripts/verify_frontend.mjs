@@ -21,8 +21,17 @@ for (let i = 0; i < scriptMatches.length; i++) {
 // 2. Verify key security & isolation invariants in src/index.html
 assert.ok(!html.includes('applyPreset(${p.minutes}'), 'inline onclick should use applyPresetById(id)');
 assert.ok(html.includes('applyPresetById('), 'applyPresetById must exist');
+assert.ok(html.includes('data-preset-action'), 'preset lists must use event delegation via data-preset-action');
+assert.ok(!html.includes('escapeJs('), 'escapeJs should be removed in favor of event delegation');
+assert.ok(!html.includes('function arrayBufferToBase64'), 'dead helper arrayBufferToBase64 should stay removed');
 assert.ok(html.includes('X-Chrono-Token'), 'HTTP requests must include X-Chrono-Token');
 assert.ok(!html.includes('new Date().toISOString().slice(0, 10)'), 'Export filename must use local date');
+assert.ok(!html.includes('.toISOString('), 'Avoid UTC toISOString for local dates');
 assert.ok(html.includes('DEFAULT_PRESETS.map(p => ({ ...p, rules: cloneRules(DEFAULT_RULES) }))'), 'Restore defaults must deep-clone rules');
+
+// 3. Verify v2.6.0 core feature hooks exist
+for (const fn of ['toggleMute', 'onMasterVolumeChange', 'initGlobalKeyboardShortcuts', 'updateDocumentTitle', 'startBreakSession', 'exportHistoryCSV', 'exportFullBackupJSON', 'importFullBackupJSON', 'pruneOldHistory', 'renderHistoryStats']) {
+  assert.ok(html.includes(`function ${fn}(`), `Missing expected function ${fn}`);
+}
 
 console.log('Frontend verification passed.');

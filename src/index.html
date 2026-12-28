@@ -340,7 +340,12 @@
           </span>
         </button>
 
-        <button onclick="toggleZenMode()" class="px-3 py-2 rounded-xl border border-slate-700 bg-slate-900/80 hover:bg-slate-800 text-slate-300 flex items-center gap-1.5 transition">
+        <button id="muteBtn" onclick="toggleMute()" class="px-3 py-2 rounded-xl border border-slate-700 bg-slate-900/80 hover:bg-slate-800 text-slate-300 flex items-center gap-1.5 transition" title="切換靜音（Shortcut: M）— 同時關閉提示音、自定 MP3 與語音 TTS">
+          <span id="muteBtnIcon">🔊</span>
+          <span id="muteBtnText" class="hidden sm:inline">音量 100%</span>
+        </button>
+
+        <button onclick="toggleZenMode()" class="px-3 py-2 rounded-xl border border-slate-700 bg-slate-900/80 hover:bg-slate-800 text-slate-300 flex items-center gap-1.5 transition" title="切換禪意全螢幕模式（Shortcut: Z）">
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
           </svg>
@@ -536,8 +541,29 @@
             </h2>
             <div class="flex items-center gap-2 text-xs">
               <button onclick="exportHistoryJSON()" class="text-slate-400 hover:text-cyan-300">匯出 JSON</button>
+              <button onclick="exportHistoryCSV()" class="text-slate-400 hover:text-cyan-300">匯出 CSV</button>
               <button onclick="askClearAllHistory()" class="text-rose-400 hover:text-rose-300">清空</button>
             </div>
+          </div>
+
+          <div id="historyStatsBar" class="grid grid-cols-3 gap-2 text-center bg-slate-950/60 border border-slate-800/80 rounded-xl p-2.5 text-[11px] font-mono">
+            <div>
+              <span class="text-slate-500 block">今日專注</span>
+              <span id="statTodayTotal" class="text-cyan-300 font-bold text-xs">00:00</span>
+            </div>
+            <div>
+              <span class="text-slate-500 block">今日完成</span>
+              <span id="statTodayCount" class="text-emerald-300 font-bold text-xs">0 次</span>
+            </div>
+            <div>
+              <span class="text-slate-500 block">本週累計</span>
+              <span id="statWeekTotal" class="text-indigo-300 font-bold text-xs">00:00</span>
+            </div>
+          </div>
+
+          <div id="historyLimitBanner" class="hidden p-2.5 rounded-xl bg-amber-950/60 border border-amber-500/40 text-amber-200 text-[11px] flex items-center justify-between gap-2">
+            <span id="historyLimitText">歷史紀錄已超過 500 筆，建議先匯出備份再清理舊資料。</span>
+            <button type="button" onclick="pruneOldHistory(90)" class="px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 font-medium shrink-0">清除 90 天前</button>
           </div>
 
           <div id="historyListContainer" class="space-y-3 max-h-96 overflow-y-auto pr-1"></div>
@@ -608,7 +634,21 @@
 
         <!-- 區塊 2：音效與防驚嚇 -->
         <section class="space-y-3 pt-4 border-t border-slate-800">
-          <div class="text-[11px] uppercase tracking-wider text-cyan-400 font-bold">🔊 提示音與防驚嚇</div>
+          <div class="text-[11px] uppercase tracking-wider text-cyan-400 font-bold">🔊 提示音、音量與防驚嚇</div>
+
+          <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="font-semibold text-slate-200">全域音量控制</div>
+                <div class="text-[11px] text-slate-400">同步套用至內建提示音、自定 MP3 與語音 TTS</div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span id="masterVolumeLabel" class="px-2 py-0.5 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 font-mono text-[11px] font-semibold">100%</span>
+                <button type="button" onclick="toggleMute()" id="settingsMuteBtn" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-medium transition">靜音</button>
+              </div>
+            </div>
+            <input id="masterVolumeSlider" type="range" min="0" max="100" step="5" value="100" oninput="onMasterVolumeChange(this.value)" class="w-full accent-cyan-400 cursor-pointer" />
+          </div>
 
           <label class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 flex items-center justify-between cursor-pointer">
             <div>
@@ -726,15 +766,76 @@
           </div>
         </section>
 
-        <!-- 區塊 5：其他管理快捷入口 -->
-        <section class="pt-4 border-t border-slate-800 flex items-center justify-between gap-2">
-          <div>
-            <div class="font-semibold text-slate-200">預設時間樣板管理</div>
-            <div class="text-[11px] text-slate-400">新增、編輯或還原常用倒數樣板</div>
+        <!-- 區塊 5：番茄鐘連段與專注流程 -->
+        <section class="space-y-3 pt-4 border-t border-slate-800">
+          <div class="text-[11px] uppercase tracking-wider text-cyan-400 font-bold">🍅 番茄鐘連段（專注 → 休息）</div>
+          <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2.5">
+            <label class="flex items-center justify-between cursor-pointer gap-2">
+              <div>
+                <div class="font-semibold text-slate-200">專注結束自動接續休息</div>
+                <div class="text-[11px] text-slate-400">開啟時倒數歸零自動結算專注並立即開始休息；關閉時維持原超時累計</div>
+              </div>
+              <input id="chkAutoBreak" type="checkbox" onchange="onAutoBreakSettingChange()" class="rounded bg-slate-900 border-slate-700 text-cyan-500 focus:ring-0" />
+            </label>
+            <div class="flex items-center justify-between text-[11px] pt-1 border-t border-slate-800/80">
+              <span class="text-slate-400">休息時間（分鐘）：</span>
+              <input id="inputBreakMinutes" type="number" min="1" max="60" value="5" onchange="onAutoBreakSettingChange()" class="w-20 px-2 py-1 rounded-lg bg-slate-950 border border-slate-700 text-cyan-300 font-mono text-center outline-none focus:border-cyan-500" />
+            </div>
           </div>
-          <button onclick="closeSettingsPage(); openPresetManagerModal();" class="px-3.5 py-2 rounded-xl bg-cyan-600/20 hover:bg-cyan-600/35 border border-cyan-500/40 text-cyan-300 font-medium shrink-0 transition">
-            ✏️ 管理預設
-          </button>
+        </section>
+
+        <!-- 區塊 6：完整備份還原與預設管理 -->
+        <section class="space-y-3 pt-4 border-t border-slate-800">
+          <div class="text-[11px] uppercase tracking-wider text-cyan-400 font-bold">💾 備份還原與預設管理</div>
+          <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="font-semibold text-slate-200">預設時間樣板管理</div>
+                <div class="text-[11px] text-slate-400">新增、編輯或還原常用倒數樣板</div>
+              </div>
+              <button onclick="closeSettingsPage(); openPresetManagerModal();" class="px-3 py-1.5 rounded-xl bg-cyan-600/20 hover:bg-cyan-600/35 border border-cyan-500/40 text-cyan-300 font-medium shrink-0 transition">
+                ✏️ 管理預設
+              </button>
+            </div>
+            <div class="pt-2 border-t border-slate-800/80 space-y-2">
+              <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-300">
+                <label class="flex items-center gap-1.5 cursor-pointer">
+                  <input id="chkBackupIncludeHistory" type="checkbox" checked class="rounded bg-slate-900 border-slate-700 text-cyan-500 focus:ring-0" />
+                  <span>含歷史紀錄</span>
+                </label>
+                <label class="flex items-center gap-1.5 cursor-pointer">
+                  <input type="radio" name="importMode" value="merge" checked class="text-cyan-500 focus:ring-0" />
+                  <span>合併匯入（預設）</span>
+                </label>
+                <label class="flex items-center gap-1.5 cursor-pointer">
+                  <input type="radio" name="importMode" value="overwrite" class="text-rose-500 focus:ring-0" />
+                  <span>完全覆蓋</span>
+                </label>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="exportFullBackupJSON()" class="px-3 py-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-300 font-medium text-[11px] transition">
+                  📤 匯出完整備份 JSON
+                </button>
+                <label class="px-3 py-1.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/35 border border-indigo-500/40 text-indigo-300 font-medium text-[11px] cursor-pointer transition">
+                  📥 匯入備份 JSON
+                  <input id="backupImportFileInput" type="file" accept="application/json,.json" onchange="importFullBackupJSON(event)" class="hidden" />
+                </label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 區塊 7：鍵盤快捷鍵速查 -->
+        <section class="pt-4 border-t border-slate-800 space-y-2">
+          <div class="text-[11px] uppercase tracking-wider text-cyan-400 font-bold">⌨️ 鍵盤快捷鍵（輸入框聚焦時自動停用）</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-[11px] font-mono text-slate-300">
+            <div class="p-2 rounded-lg bg-slate-900/70 border border-slate-800"><span class="text-cyan-300 font-bold">Space</span> 開始 / 暫停</div>
+            <div class="p-2 rounded-lg bg-slate-900/70 border border-slate-800"><span class="text-cyan-300 font-bold">R</span> 重設計時</div>
+            <div class="p-2 rounded-lg bg-slate-900/70 border border-slate-800"><span class="text-cyan-300 font-bold">Z</span> 禪意全螢幕</div>
+            <div class="p-2 rounded-lg bg-slate-900/70 border border-slate-800"><span class="text-cyan-300 font-bold">M</span> 靜音切換</div>
+            <div class="p-2 rounded-lg bg-slate-900/70 border border-slate-800"><span class="text-cyan-300 font-bold">F</span> 完成並結算</div>
+            <div class="p-2 rounded-lg bg-slate-900/70 border border-slate-800"><span class="text-cyan-300 font-bold">Esc</span> 關閉 / 退出</div>
+          </div>
         </section>
 
       </div>
@@ -1072,6 +1173,9 @@
       <button id="zenStartPauseBtn" onclick="toggleStartPause()" class="px-8 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-base shadow-lg transition">
         開始計時
       </button>
+      <button id="zenMuteBtn" onclick="toggleMute()" class="px-4 py-3 rounded-xl border border-slate-700 text-slate-300 hover:text-white hover:bg-slate-900 transition" title="靜音切換 (M)">
+        🔊
+      </button>
       <button id="zenStopBtn" onclick="stopAndFinishTimer(); toggleZenMode();" class="px-6 py-3 rounded-xl border border-slate-700 text-slate-300 hover:text-white hover:bg-slate-900 transition">
         完成並結算
       </button>
@@ -1402,16 +1506,6 @@
       });
     }
 
-    function arrayBufferToBase64(buffer) {
-      const bytes = new Uint8Array(buffer);
-      let binary = '';
-      const chunk = 0x8000;
-      for (let i = 0; i < bytes.length; i += chunk) {
-        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
-      }
-      return btoa(binary);
-    }
-
     function base64ToArrayBuffer(b64) {
       const binary = atob(b64);
       const bytes = new Uint8Array(binary.length);
@@ -1540,6 +1634,7 @@
     }
 
     function playPresetAudio(type = 'bell', fadeIn = false) {
+      if (isMuted || masterVolume <= 0) return;
       try {
         const ctx = getAudioContext();
         const now = ctx.currentTime;
@@ -1553,11 +1648,12 @@
         master.connect(compressor);
         compressor.connect(ctx.destination);
 
+        const targetGain = 3.0 * masterVolume;
         if (fadeIn) {
-          master.gain.setValueAtTime(0.01, now);
-          master.gain.exponentialRampToValueAtTime(3.0, now + 0.5);
+          master.gain.setValueAtTime(Math.max(0.001, 0.01 * masterVolume), now);
+          master.gain.exponentialRampToValueAtTime(Math.max(0.001, targetGain), now + 0.5);
         } else {
-          master.gain.setValueAtTime(3.0, now);
+          master.gain.setValueAtTime(targetGain, now);
         }
 
         switch (type) {
@@ -1678,16 +1774,17 @@
     }
 
     function playAudioBufferWithFade(buffer, fadeIn = false) {
-      if (!buffer) return;
+      if (!buffer || isMuted || masterVolume <= 0) return;
       stopCustomAudioNow();
       const ctx = getAudioContext();
       const now = ctx.currentTime;
       const master = ctx.createGain();
+      const targetGain = Math.max(0.001, masterVolume);
       if (fadeIn) {
-        master.gain.setValueAtTime(0.01, now);
-        master.gain.exponentialRampToValueAtTime(1.0, now + 0.5);
+        master.gain.setValueAtTime(Math.max(0.001, 0.01 * masterVolume), now);
+        master.gain.exponentialRampToValueAtTime(targetGain, now + 0.5);
       } else {
-        master.gain.setValueAtTime(1.0, now);
+        master.gain.setValueAtTime(targetGain, now);
       }
       master.connect(ctx.destination);
       const source = ctx.createBufferSource();
@@ -2176,6 +2273,7 @@
     }
 
     function speakTTS(text, forceSpeak = false) {
+      if (isMuted || masterVolume <= 0) return;
       const enabled = forceSpeak || document.getElementById('chkTTS')?.checked;
       if (!enabled || !text) return;
 
@@ -2205,7 +2303,7 @@
           }
           utter.rate = 1.0;
           utter.pitch = 1.0;
-          utter.volume = 1.0;
+          utter.volume = Math.max(0, Math.min(1, masterVolume));
 
           let started = false;
           const watchdog = setTimeout(() => {
@@ -2556,7 +2654,7 @@
       container.innerHTML = filtered.map(p => {
         const isActive = p.id === activePresetId;
         return `
-        <button data-active-preset="${isActive}" onclick="applyPresetById('${escapeJs(p.id)}'); closePresetDropdown();" class="w-full text-left px-3 py-2 rounded-xl flex items-center justify-between gap-2 transition group ${isActive ? 'bg-cyan-600/25 border border-cyan-400/60' : 'hover:bg-slate-800/90 border border-transparent'}">
+        <button type="button" data-active-preset="${isActive}" data-preset-id="${escapeHtml(p.id)}" data-preset-action="apply-dropdown" class="w-full text-left px-3 py-2 rounded-xl flex items-center justify-between gap-2 transition group ${isActive ? 'bg-cyan-600/25 border border-cyan-400/60' : 'hover:bg-slate-800/90 border border-transparent'}">
           <div class="min-w-0 flex-1">
             <div class="text-xs font-semibold ${isActive ? 'text-cyan-300' : 'text-slate-200 group-hover:text-cyan-300'} truncate flex items-center gap-1.5">
               ${isActive ? '<span class="text-cyan-400 font-bold">✓</span>' : ''}
@@ -2626,9 +2724,9 @@
             <div class="text-[11px] text-slate-400">標籤: ${escapeHtml(p.tag)}</div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="applyPresetById('${escapeJs(p.id)}'); closePresetManagerModal();" class="px-2 py-1 rounded bg-cyan-900/40 text-cyan-300 hover:bg-cyan-800/60 font-medium text-[11px]">套用</button>
-            <button onclick="editPresetItem('${escapeJs(p.id)}')" class="p-1 rounded text-slate-400 hover:text-white" title="編輯">✏️</button>
-            <button onclick="deletePresetItem('${escapeJs(p.id)}')" class="p-1 rounded text-slate-500 hover:text-rose-400" title="刪除">✕</button>
+            <button type="button" data-preset-id="${escapeHtml(p.id)}" data-preset-action="apply-modal" class="px-2 py-1 rounded bg-cyan-900/40 text-cyan-300 hover:bg-cyan-800/60 font-medium text-[11px]">套用</button>
+            <button type="button" data-preset-id="${escapeHtml(p.id)}" data-preset-action="edit" class="p-1 rounded text-slate-400 hover:text-white" title="編輯">✏️</button>
+            <button type="button" data-preset-id="${escapeHtml(p.id)}" data-preset-action="delete" class="p-1 rounded text-slate-500 hover:text-rose-400" title="刪除">✕</button>
           </div>
         </div>
       `).join('');
@@ -3352,11 +3450,18 @@
       document.getElementById('progressCircle').style.strokeDashoffset = circleCircumference * (1 - ratio);
 
       if (remainingMs <= 0 && timerState === 'RUNNING') {
+        if (autoBreakEnabled && !isBreakSession) {
+          addLogEvent('COUNTDOWN_FINISH', `專注目標 (${formatTime(targetDurationMs)}) 完成，自動結算並進入 ${breakMinutes} 分鐘休息`);
+          fireRuleType('finish');
+          stopAndFinishTimer(true);
+          startBreakSession(breakMinutes);
+          return;
+        }
         timerState = 'OVERTIME';
         lastRenderedSecondKey = '';
-        setCompactStatus('bg-rose-500 animate-pulse', '超時中', 'text-rose-400');
+        setCompactStatus('bg-rose-500 animate-pulse', isBreakSession ? '休息超時' : '超時中', 'text-rose-400');
         document.getElementById('timerTagBadge').className = 'px-3 py-0.5 mb-2 rounded-full text-xs font-medium bg-rose-950/90 border border-rose-700 text-rose-300';
-        document.getElementById('timerTagBadge').textContent = '超時累計';
+        document.getElementById('timerTagBadge').textContent = isBreakSession ? '休息超時' : '超時累計';
         addLogEvent('COUNTDOWN_FINISH', `目標倒數時間 (${formatTime(targetDurationMs)}) 到達，無縫進入超時累計`);
         fireRuleType('finish');
       }
@@ -3374,6 +3479,7 @@
           zenEl.textContent = formatted;
           zenEl.classList.add('text-rose-400');
           document.getElementById('overtimeNotice').innerHTML = `<span class="text-rose-400 font-semibold">超時: ${formatTime(overtimeMs)}</span> | 總計: ${formatTime(currentElapsedMs)}`;
+          updateDocumentTitle(overtimeMs, true);
         }
         updateBreathingVisual(0, true);
         checkOvertimeRules(overtimeMs);
@@ -3389,6 +3495,7 @@
           zenEl.textContent = formatted;
           zenEl.classList.remove('text-rose-400');
           document.getElementById('overtimeNotice').textContent = `目標: ${formatTime(targetDurationMs)} | 已過: ${formatTime(currentElapsedMs)}`;
+          updateDocumentTitle(remainingMs, false);
         }
         updateBreathingVisual(remainingMs, false);
         checkIntervalAndMilestoneRules(currentElapsedMs, remainingMs);
@@ -3610,9 +3717,10 @@
       stopCustomAudioNow();
       if (typeof window.onTimerRunningStateChanged === 'function') window.onTimerRunningStateChanged(false);
       addLogEvent('PAUSE', `使用者暫停計時 (當前累計: ${formatTime(accumulatedElapsedMs)})`);
+      updateDocumentTitle(Math.max(0, targetDurationMs - accumulatedElapsedMs), false, true);
     }
 
-    function stopAndFinishTimer() {
+    function stopAndFinishTimer(silent = false) {
       if (timerState === 'IDLE' || timerState === 'FINISHED') return;
 
       clearInterval(timerIntervalId);
@@ -3660,20 +3768,24 @@
       saveToHistory(newRecord);
       stopVibrationNow(true);
       stopCustomAudioNow();
-      playPresetAudio('bell', false);
-      triggerRippleVisual();
+      if (!silent) {
+        playPresetAudio('bell', false);
+        triggerRippleVisual();
+        showToast('🎉 行程完成並已寫入歷史', `開始 ${newRecord.startTime} → 結束 ${newRecord.actualEndTime}｜總時長 ${formatTime(totalElapsedMs)}`);
+      }
       releaseWakeLock();
+      document.title = DEFAULT_DOC_TITLE;
       if (typeof window.onTimerRunningStateChanged === 'function') window.onTimerRunningStateChanged(false);
-
-      showToast('🎉 行程完成並已寫入歷史', `開始 ${newRecord.startTime} → 結束 ${newRecord.actualEndTime}｜總時長 ${formatTime(totalElapsedMs)}`);
     }
 
     function resetTimer() {
       clearInterval(timerIntervalId);
       stopCustomAudioNow();
       timerState = 'IDLE';
+      isBreakSession = false;
       lastVisualPhase = '';
       lastRenderedSecondKey = '';
+      document.title = DEFAULT_DOC_TITLE;
       startTimestamp = null;
       accumulatedElapsedMs = 0;
       startTimeDate = null;
@@ -3829,6 +3941,8 @@
 
     function renderHistoryList() {
       document.getElementById('historyCountBadge').textContent = historyRecords.length;
+      renderHistoryStats();
+      updateHistoryLimitBanner();
       const container = document.getElementById('historyListContainer');
 
       if (historyRecords.length === 0) {
@@ -3923,6 +4037,10 @@
       document.getElementById('logViewerModal').classList.remove('hidden');
     }
 
+    function getLocalDateString(d = new Date()) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
     function exportHistoryJSON() {
       if (historyRecords.length === 0) {
         showToast('無資料可匯出', '目前尚無任何歷史記錄', false);
@@ -3932,12 +4050,208 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      const now = new Date();
-      const localDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-      a.download = `chrono_history_${localDate}.json`;
+      a.download = `chrono_history_${getLocalDateString()}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('匯出成功', '已下載歷史記錄 JSON 檔案');
+    }
+
+    function exportHistoryCSV() {
+      if (historyRecords.length === 0) {
+        showToast('無資料可匯出', '目前尚無任何歷史記錄', false);
+        return;
+      }
+      const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const header = ['日期', '標籤', '開始時間', '預定結束', '實際結束', '預定時長', '超時時長', '總時長', '備註'];
+      const rows = historyRecords.map(item => {
+        const dt = item.createdAt ? new Date(item.createdAt) : new Date();
+        return [
+          getLocalDateString(dt),
+          item.tag || '',
+          item.startTime || '',
+          item.plannedEndTime || '',
+          item.actualEndTime || '',
+          formatTime(item.targetMs || 0),
+          formatTime(item.overtimeMs || 0),
+          formatTime(item.totalMs || 0),
+          item.note || ''
+        ].map(csvCell).join(',');
+      });
+      const csv = '\uFEFF' + [header.map(csvCell).join(','), ...rows].join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `chrono_history_${getLocalDateString()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('匯出成功', '已下載歷史記錄 CSV 檔案（UTF-8 BOM）');
+    }
+
+    function renderHistoryStats() {
+      const todayEl = document.getElementById('statTodayTotal');
+      const countEl = document.getElementById('statTodayCount');
+      const weekEl = document.getElementById('statWeekTotal');
+      if (!todayEl || !countEl || !weekEl) return;
+
+      const now = new Date();
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const dayOfWeek = (now.getDay() + 6) % 7; // Monday = 0
+      const startOfWeek = startOfToday - dayOfWeek * 86400000;
+
+      let todayMs = 0;
+      let todayCount = 0;
+      let weekMs = 0;
+      for (const item of historyRecords) {
+        const ts = typeof item.createdAt === 'number' ? item.createdAt : 0;
+        const dur = Number(item.totalMs) || 0;
+        if (ts >= startOfToday) {
+          todayMs += dur;
+          todayCount++;
+        }
+        if (ts >= startOfWeek) {
+          weekMs += dur;
+        }
+      }
+      todayEl.textContent = formatTime(todayMs);
+      countEl.textContent = `${todayCount} 次`;
+      weekEl.textContent = formatTime(weekMs);
+    }
+
+    function updateHistoryLimitBanner() {
+      const banner = document.getElementById('historyLimitBanner');
+      const text = document.getElementById('historyLimitText');
+      if (!banner) return;
+      if (historyRecords.length > 500) {
+        banner.classList.remove('hidden');
+        if (text) text.textContent = `目前已有 ${historyRecords.length} 筆歷史紀錄（超過 500 筆），建議先匯出備份再清理舊資料。`;
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function pruneOldHistory(days = 90) {
+      const cutoff = Date.now() - days * 86400000;
+      const oldCount = historyRecords.filter(x => (Number(x.createdAt) || 0) < cutoff).length;
+      if (oldCount === 0) {
+        showToast('沒有過期紀錄', `目前沒有超過 ${days} 天的舊歷史紀錄`, false);
+        return;
+      }
+      openConfirmModal(`清除 ${days} 天前紀錄`, `確定要移除 ${oldCount} 筆超過 ${days} 天的歷史紀錄嗎？建議先匯出備份。`, () => {
+        historyRecords = historyRecords.filter(x => (Number(x.createdAt) || 0) >= cutoff);
+        SafeStorage.set('chrono_history', historyRecords);
+        renderHistoryList();
+        showToast('已清理舊紀錄', `已移除 ${oldCount} 筆超過 ${days} 天的歷史紀錄`);
+      });
+    }
+
+    function exportFullBackupJSON() {
+      const includeHistory = !!document.getElementById('chkBackupIncludeHistory')?.checked;
+      const payload = {
+        app: 'ChronoGlow',
+        version: '2.6.0',
+        exportedAt: getLocalDateString(),
+        settings: {
+          theme: currentThemeId,
+          breathSpeed: parseFloat(SafeStorage.get('chrono_breath_speed', 1)) || 1,
+          masterVolume,
+          isMuted,
+          autoBreakEnabled,
+          breakMinutes,
+          wakeLockPref: !!keepScreenAwakeEnabled,
+          fadeIn: !!document.getElementById('chkFadeIn')?.checked
+        },
+        presets: presetsList,
+        activePresetId,
+        customRules,
+        ...(includeHistory ? { history: historyRecords } : {})
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `chronoglow_backup_${getLocalDateString()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('備份匯出成功', includeHistory ? '已匯出完整設定、預設與歷史紀錄' : '已匯出設定與預設樣板（不含歷史）');
+    }
+
+    function importFullBackupJSON(event) {
+      const file = event?.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result || '{}'));
+          const mode = document.querySelector('input[name="importMode"]:checked')?.value || 'merge';
+          const includeHistory = !!document.getElementById('chkBackupIncludeHistory')?.checked;
+
+          if (data.settings && typeof data.settings === 'object') {
+            if (data.settings.theme) applyTheme(data.settings.theme, false);
+            if (Number.isFinite(Number(data.settings.breathSpeed))) applyBreathSpeed(data.settings.breathSpeed, true);
+            if (Number.isFinite(Number(data.settings.masterVolume))) masterVolume = Math.max(0, Math.min(1, Number(data.settings.masterVolume)));
+            if (typeof data.settings.isMuted === 'boolean') isMuted = data.settings.isMuted;
+            if (typeof data.settings.autoBreakEnabled === 'boolean') autoBreakEnabled = data.settings.autoBreakEnabled;
+            if (Number.isFinite(Number(data.settings.breakMinutes))) breakMinutes = Math.max(1, Math.min(60, Math.round(Number(data.settings.breakMinutes))));
+            if (typeof data.settings.fadeIn === 'boolean') {
+              const fadeEl = document.getElementById('chkFadeIn');
+              if (fadeEl) fadeEl.checked = data.settings.fadeIn;
+            }
+            SafeStorage.set('chrono_master_volume', masterVolume);
+            SafeStorage.set('chrono_muted', isMuted);
+            SafeStorage.set('chrono_auto_break_enabled', autoBreakEnabled);
+            SafeStorage.set('chrono_break_minutes', breakMinutes);
+            applyVolumeUI();
+            applyAutoBreakUI();
+          }
+
+          if (Array.isArray(data.presets)) {
+            if (mode === 'overwrite') {
+              presetsList = data.presets.map(p => ({ ...p, rules: cloneRules(p.rules) }));
+            } else {
+              const map = new Map(presetsList.map(p => [p.id, p]));
+              for (const p of data.presets) {
+                if (p && p.id) map.set(p.id, { ...p, rules: cloneRules(p.rules) });
+              }
+              presetsList = Array.from(map.values());
+            }
+            SafeStorage.set('chrono_custom_presets', presetsList);
+            if (data.activePresetId && presetsList.some(p => p.id === data.activePresetId)) {
+              activePresetId = data.activePresetId;
+              SafeStorage.set('chrono_active_preset_id', activePresetId);
+            }
+            renderPresetDropdownItems();
+            renderPresetsList();
+          }
+
+          if (Array.isArray(data.customRules)) {
+            customRules = cloneRules(data.customRules);
+            SafeStorage.set('chrono_custom_rules', customRules);
+            renderRulesList();
+          }
+
+          if (includeHistory && Array.isArray(data.history)) {
+            if (mode === 'overwrite') {
+              historyRecords = data.history;
+            } else {
+              const hMap = new Map(historyRecords.map(h => [h.id, h]));
+              for (const h of data.history) {
+                if (h && h.id) hMap.set(h.id, h);
+              }
+              historyRecords = Array.from(hMap.values()).sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+            }
+            SafeStorage.set('chrono_history', historyRecords);
+            renderHistoryList();
+          }
+
+          showToast('備份匯入成功', mode === 'overwrite' ? '已以完全覆蓋模式還原備份' : '已以合併模式匯入備份');
+        } catch (err) {
+          showToast('匯入失敗', 'JSON 格式無效或檔案已損毀', false);
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file, 'utf-8');
     }
 
     function switchRightTab(tabName) {
@@ -3962,18 +4276,206 @@
       return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    function escapeJs(str) {
-      if (!str) return '';
-      return String(str)
-        .replace(/\\/g, '\\\\')
-        .replace(/'/g, "\\'")
-        .replace(/"/g, '\\"')
-        .replace(/\n/g, '\\n')
-        .replace(/\r/g, '\\r');
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-preset-action]');
+      if (!btn) return;
+      const id = btn.getAttribute('data-preset-id');
+      const action = btn.getAttribute('data-preset-action');
+      if (!id) return;
+      if (action === 'apply-dropdown') {
+        applyPresetById(id);
+        closePresetDropdown();
+      } else if (action === 'apply-modal') {
+        applyPresetById(id);
+        closePresetManagerModal();
+      } else if (action === 'edit') {
+        editPresetItem(id);
+      } else if (action === 'delete') {
+        deletePresetItem(id);
+      }
+    });
+
+    const DEFAULT_DOC_TITLE = '禪悅拾光 | ChronoGlow — 智慧倒數計時器';
+    let masterVolume = Math.max(0, Math.min(1, parseFloat(SafeStorage.get('chrono_master_volume', 1))));
+    if (!Number.isFinite(masterVolume)) masterVolume = 1;
+    let isMuted = !!SafeStorage.get('chrono_muted', false);
+    let autoBreakEnabled = !!SafeStorage.get('chrono_auto_break_enabled', false);
+    let breakMinutes = Math.max(1, Math.min(60, parseInt(SafeStorage.get('chrono_break_minutes', 5), 10) || 5));
+    let isBreakSession = false;
+    let titleBlinkFlag = false;
+
+    function applyVolumeUI() {
+      const pct = Math.round(masterVolume * 100);
+      const slider = document.getElementById('masterVolumeSlider');
+      if (slider) slider.value = String(pct);
+      const label = document.getElementById('masterVolumeLabel');
+      if (label) label.textContent = isMuted ? '靜音' : `${pct}%`;
+
+      const icon = (isMuted || pct === 0) ? '🔇' : (pct < 50 ? '🔉' : '🔊');
+      const headerIcon = document.getElementById('muteBtnIcon');
+      const headerText = document.getElementById('muteBtnText');
+      const headerBtn = document.getElementById('muteBtn');
+      const settingsMute = document.getElementById('settingsMuteBtn');
+      const zenMute = document.getElementById('zenMuteBtn');
+
+      if (headerIcon) headerIcon.textContent = icon;
+      if (headerText) headerText.textContent = isMuted ? '已靜音' : `音量 ${pct}%`;
+      if (headerBtn) {
+        headerBtn.classList.toggle('border-rose-500/60', isMuted);
+        headerBtn.classList.toggle('text-rose-300', isMuted);
+        headerBtn.classList.toggle('bg-rose-950/40', isMuted);
+      }
+      if (settingsMute) settingsMute.textContent = isMuted ? '取消靜音' : '靜音';
+      if (zenMute) {
+        zenMute.textContent = icon;
+        zenMute.classList.toggle('border-rose-500/60', isMuted);
+        zenMute.classList.toggle('text-rose-300', isMuted);
+      }
+    }
+
+    function onMasterVolumeChange(val) {
+      const pct = Math.max(0, Math.min(100, parseInt(val, 10) || 0));
+      masterVolume = pct / 100;
+      if (pct > 0 && isMuted) isMuted = false;
+      SafeStorage.set('chrono_master_volume', masterVolume);
+      SafeStorage.set('chrono_muted', isMuted);
+      applyVolumeUI();
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      if (isMuted) {
+        stopCustomAudioNow();
+        try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      SafeStorage.set('chrono_muted', isMuted);
+      applyVolumeUI();
+      showToast(isMuted ? '🔇 已開啟靜音' : '🔊 已取消靜音', isMuted ? '提示音、自定 MP3 與語音 TTS 已靜音（保留振動與通知）' : `恢復音量 ${Math.round(masterVolume * 100)}%`);
+    }
+
+    function applyAutoBreakUI() {
+      const chk = document.getElementById('chkAutoBreak');
+      const input = document.getElementById('inputBreakMinutes');
+      if (chk) chk.checked = autoBreakEnabled;
+      if (input) input.value = String(breakMinutes);
+    }
+
+    function onAutoBreakSettingChange() {
+      autoBreakEnabled = !!document.getElementById('chkAutoBreak')?.checked;
+      const mins = parseInt(document.getElementById('inputBreakMinutes')?.value, 10);
+      breakMinutes = Math.max(1, Math.min(60, Number.isFinite(mins) ? mins : 5));
+      SafeStorage.set('chrono_auto_break_enabled', autoBreakEnabled);
+      SafeStorage.set('chrono_break_minutes', breakMinutes);
+      applyAutoBreakUI();
+    }
+
+    function startBreakSession(mins) {
+      isBreakSession = true;
+      targetDurationMs = Math.max(1, mins) * 60 * 1000;
+      accumulatedElapsedMs = 0;
+      triggeredRuleIds.clear();
+      lastVisualPhase = '';
+      lastRenderedSecondKey = '';
+      currentLogs = [];
+      startTimeDate = new Date();
+      plannedEndTimeDate = new Date(startTimeDate.getTime() + targetDurationMs);
+      actualEndTimeDate = null;
+      startTimestamp = Date.now();
+      timerState = 'RUNNING';
+
+      const breakTag = `休息時間 (${mins}m)`;
+      document.getElementById('displayStartTime').textContent = formatClock(startTimeDate);
+      document.getElementById('displayPlannedEndTime').textContent = formatClock(plannedEndTimeDate);
+      document.getElementById('displayActualEndTime').textContent = '--:--:--';
+      document.getElementById('timerTagBadge').className = 'px-3 py-0.5 mb-2 rounded-full text-xs font-medium bg-emerald-950/80 border border-emerald-700 text-emerald-300';
+      document.getElementById('timerTagBadge').textContent = breakTag;
+      document.getElementById('zenTag').textContent = breakTag;
+      document.getElementById('startPauseText').textContent = '暫停';
+      document.getElementById('zenStartPauseBtn').textContent = '暫停';
+      const stopBtn = document.getElementById('stopBtn');
+      if (stopBtn) stopBtn.disabled = false;
+      document.getElementById('stopBtnText').textContent = '完成';
+      setCompactStatus('bg-emerald-400 animate-pulse', '休息中', 'text-emerald-300');
+      addLogEvent('BREAK_START', `自動接續開始 ${mins} 分鐘休息`);
+      showToast('🍅 專注完成，開始休息！', `已自動啟動 ${mins} 分鐘休息倒數`);
+      requestWakeLock();
+      clearInterval(timerIntervalId);
+      timerIntervalId = setInterval(timerTick, 100);
+      timerTick();
+      if (typeof window.onTimerRunningStateChanged === 'function') window.onTimerRunningStateChanged(true);
+    }
+
+    function updateDocumentTitle(ms, isOvertime = false, isPaused = false) {
+      const tag = isBreakSession ? '休息中' : (document.getElementById('inputTimerTag')?.value.trim() || '專注工作');
+      const formatted = formatTime(ms);
+      if (isPaused) {
+        document.title = `⏸ ${formatted} — 已暫停 | ChronoGlow`;
+        return;
+      }
+      if (isOvertime) {
+        titleBlinkFlag = !titleBlinkFlag;
+        document.title = titleBlinkFlag
+          ? `⏰ 時間到！ — ${tag}`
+          : `+${formatted} — 超時 | ChronoGlow`;
+      } else {
+        document.title = `${formatted} — ${tag} | ChronoGlow`;
+      }
+    }
+
+    function closeTopmostModalOrZen() {
+      const modalIds = ['confirmModal', 'logViewerModal', 'ruleEditorModal', 'presetModal', 'quickTimeModal', 'settingsPageModal'];
+      for (const id of modalIds) {
+        const el = document.getElementById(id);
+        if (el && !el.classList.contains('hidden')) {
+          el.classList.add('hidden');
+          return true;
+        }
+      }
+      const zen = document.getElementById('zenOverlay');
+      if (zen && !zen.classList.contains('hidden')) {
+        zen.classList.add('hidden');
+        return true;
+      }
+      return false;
+    }
+
+    function initGlobalKeyboardShortcuts() {
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (closeTopmostModalOrZen()) e.preventDefault();
+          return;
+        }
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const t = e.target;
+        const tag = t?.tagName?.toUpperCase();
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || t?.isContentEditable) return;
+
+        if (e.code === 'Space') {
+          e.preventDefault();
+          toggleStartPause();
+        } else if (e.key === 'r' || e.key === 'R') {
+          e.preventDefault();
+          resetTimer();
+        } else if (e.key === 'z' || e.key === 'Z') {
+          e.preventDefault();
+          toggleZenMode();
+        } else if (e.key === 'm' || e.key === 'M') {
+          e.preventDefault();
+          toggleMute();
+        } else if (e.key === 'f' || e.key === 'F') {
+          if (timerState !== 'IDLE' && timerState !== 'FINISHED') {
+            e.preventDefault();
+            stopAndFinishTimer();
+          }
+        }
+      });
     }
 
     window.addEventListener('DOMContentLoaded', () => {
       applyTheme(currentThemeId, true);
+      applyVolumeUI();
+      applyAutoBreakUI();
+      initGlobalKeyboardShortcuts();
       updateWakeLockUI();
       initVibrationSettingsUI();
       renderSoundLibraryUI();
